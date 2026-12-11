@@ -1,12 +1,12 @@
 package httpauth
 
 import (
-	"crypto/rsa"
 	"errors"
 	"fmt"
 	"net/http"
 	"strings"
 
+	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/golang-jwt/jwt/v5"
 )
 
@@ -19,11 +19,10 @@ var (
 	ErrInvalidToken      = errors.New("invalid or expired token")
 )
 
-// NewAuthMiddleware rejects requests without a valid RS* bearer token signed with publicKeyPEM
-// and stores its UserClaims in the request context. Literal "\n" in the PEM are accepted.
-func NewAuthMiddleware(publicKeyPEM string) (func(http.Handler) http.Handler, error) {
-	pemStr := strings.ReplaceAll(publicKeyPEM, "\\n", "\n")
-	publicKey, err := jwt.ParseRSAPublicKeyFromPEM([]byte(pemStr))
+// NewAuthMiddleware rejects requests without a valid ML-DSA-65 bearer token signed by the key of
+// publicKeyBase64 and stores its UserClaims in the request context.
+func NewAuthMiddleware(publicKeyBase64 string) (func(http.Handler) http.Handler, error) {
+	publicKey, err := ParseMLDSAPublicKey(publicKeyBase64)
 	if err != nil {
 		return nil, fmt.Errorf("parse jwt public key: %w", err)
 	}
@@ -42,7 +41,7 @@ func NewAuthMiddleware(publicKeyPEM string) (func(http.Handler) http.Handler, er
 	}, nil
 }
 
-func parseClaims(r *http.Request, publicKey *rsa.PublicKey) (*UserClaims, error) {
+func parseClaims(r *http.Request, publicKey *mldsa65.PublicKey) (*UserClaims, error) {
 	tokenStr, err := bearerToken(r)
 	if err != nil {
 		return nil, err
@@ -50,11 +49,11 @@ func parseClaims(r *http.Request, publicKey *rsa.PublicKey) (*UserClaims, error)
 
 	claims := &UserClaims{}
 	token, err := jwt.ParseWithClaims(tokenStr, claims, func(token *jwt.Token) (any, error) {
-		if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
+		if _, ok := token.Method.(*SigningMethodMLDSA); !ok {
 			return nil, ErrInvalidToken
 		}
 		return publicKey, nil
-	})
+	}, jwt.WithValidMethods([]string{AlgMLDSA65}))
 	if err != nil || !token.Valid {
 		return nil, ErrInvalidToken
 	}

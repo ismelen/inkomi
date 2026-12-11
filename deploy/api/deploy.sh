@@ -110,6 +110,7 @@ check_host() {
     grep -Eq "^$var=.+" "$API_DIR/.env" || missing+=("$var")
   done
   [[ ${#missing[@]} -eq 0 ]] || { echo "empty in $API_DIR/.env: ${missing[*]}" >&2; exit 1; }
+  check_jwt_keys
   if [[ ! -f "$API_DIR/firebase.json" ]]; then
     warn "$API_DIR/firebase.json not found: push notifications can't start"
     echo '{}' > "$API_DIR/firebase.json"
@@ -117,6 +118,20 @@ check_host() {
   "${DOCKER[@]}" network inspect "${CADDY_NETWORK:-caddy_net}" >/dev/null 2>&1 \
     || "${DOCKER[@]}" network create "${CADDY_NETWORK:-caddy_net}" >/dev/null
   mkdir -p "$API_DIR/data"
+}
+
+# The access tokens are signed with ML-DSA-65: the private key is the base64 of a 32 byte seed
+# (44 characters) and the public key the base64 of 1952 bytes (2604). An RSA PEM left from before
+# would keep the api from starting, so it's caught here.
+check_jwt_keys() {
+  local private public
+  private=$(grep -E '^JWT_PRIVATE_KEY=' "$API_DIR/.env" | head -n1 | cut -d= -f2- | tr -d '"'"'"' \r')
+  public=$(grep -E '^JWT_PUBLIC_KEY=' "$API_DIR/.env" | head -n1 | cut -d= -f2- | tr -d '"'"'"' \r')
+  if [[ ${#private} -ne 44 || ${#public} -ne 2604 ]]; then
+    echo "JWT_PRIVATE_KEY / JWT_PUBLIC_KEY in $API_DIR/.env aren't an ML-DSA-65 pair (RSA keys aren't accepted anymore)." >&2
+    echo "Generate them with: cd back/api && go run ./cmd/genjwtkeys" >&2
+    exit 1
+  fi
 }
 
 login() {

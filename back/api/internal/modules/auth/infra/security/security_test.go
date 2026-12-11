@@ -2,13 +2,11 @@ package security_test
 
 import (
 	"crypto/rand"
-	"crypto/rsa"
-	"crypto/x509"
-	"encoding/pem"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/domain/models"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/infra/security"
@@ -68,21 +66,24 @@ func TestArgon2PasswordHasher_Hash_SamePassword_DifferentSalt(t *testing.T) {
 	assert.True(t, strings.HasPrefix(first, "$argon2id$v=19$m=19456,t=2,p=1$"))
 }
 
-func newPrivateKeyPEM(t *testing.T) (*rsa.PrivateKey, string) {
+func newPrivateKey(t *testing.T) (*mldsa65.PublicKey, string) {
 	t.Helper()
 
-	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	var seed [mldsa65.SeedSize]byte
+	_, err := rand.Read(seed[:])
 	require.NoError(t, err)
-	privatePEM := pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(key)})
-	return key, strings.ReplaceAll(string(privatePEM), "\n", "\\n")
+	privateSeed, publicKeyBase64 := httpauth.EncodeMLDSAKeys(seed)
+	publicKey, err := httpauth.ParseMLDSAPublicKey(publicKeyBase64)
+	require.NoError(t, err)
+	return publicKey, privateSeed
 }
 
 func TestJWTTokenIssuer_IssueAccess_User_ClaimsReadableByHttpauth(t *testing.T) {
 	t.Parallel()
 
 	// Arrange
-	key, privatePEM := newPrivateKeyPEM(t)
-	issuer, err := security.NewJWTTokenIssuer("auth-service", privatePEM, 15*time.Minute)
+	publicKey, privateSeed := newPrivateKey(t)
+	issuer, err := security.NewJWTTokenIssuer("auth-service", privateSeed, 15*time.Minute)
 	require.NoError(t, err)
 
 	// Act
@@ -91,7 +92,7 @@ func TestJWTTokenIssuer_IssueAccess_User_ClaimsReadableByHttpauth(t *testing.T) 
 	// Assert
 	require.NoError(t, err)
 	claims := &httpauth.UserClaims{}
-	_, err = jwt.ParseWithClaims(access.Token, claims, func(token *jwt.Token) (any, error) { return &key.PublicKey, nil })
+	_, err = jwt.ParseWithClaims(access.Token, claims, func(token *jwt.Token) (any, error) { return publicKey, nil }, jwt.WithValidMethods([]string{httpauth.AlgMLDSA65}))
 	require.NoError(t, err)
 	assert.Equal(t, 42, claims.Id)
 	assert.Equal(t, "user", claims.Role)
@@ -104,8 +105,8 @@ func TestJWTTokenIssuer_NewRefresh_Token_HashMatches(t *testing.T) {
 	t.Parallel()
 
 	// Arrange
-	_, privatePEM := newPrivateKeyPEM(t)
-	issuer, err := security.NewJWTTokenIssuer("auth-service", privatePEM, time.Minute)
+	_, privateSeed := newPrivateKey(t)
+	issuer, err := security.NewJWTTokenIssuer("auth-service", privateSeed, time.Minute)
 	require.NoError(t, err)
 
 	// Act
@@ -124,7 +125,7 @@ func TestNewJWTTokenIssuer_InvalidKey_ReturnsError(t *testing.T) {
 	t.Parallel()
 
 	// Act
-	issuer, err := security.NewJWTTokenIssuer("auth-service", "not a pem", time.Minute)
+	issuer, err := security.NewJWTTokenIssuer("auth-service", "not a key", time.Minute)
 
 	// Assert
 	assert.Error(t, err)

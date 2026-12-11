@@ -2,15 +2,14 @@ package security
 
 import (
 	"crypto/rand"
-	"crypto/rsa"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
 	"strconv"
-	"strings"
 	"time"
 
+	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/domain/models"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/domain/ports"
@@ -21,18 +20,17 @@ var _ ports.ITokenIssuer = (*JWTTokenIssuer)(nil)
 
 const refreshTokenBytes = 32
 
-// JWTTokenIssuer signs RS256 access tokens with the claims that httpauth.NewAuthMiddleware
-// reads, and issues opaque random refresh tokens.
+// JWTTokenIssuer signs ML-DSA-65 access tokens, a post-quantum signature, with the claims that
+// httpauth.NewAuthMiddleware reads, and issues opaque random refresh tokens.
 type JWTTokenIssuer struct {
 	issuer     string
-	privateKey *rsa.PrivateKey
+	privateKey *mldsa65.PrivateKey
 	accessTTL  time.Duration
 }
 
-// NewJWTTokenIssuer signs with privateKeyPEM. Literal "\n" in the PEM are accepted.
-func NewJWTTokenIssuer(issuer, privateKeyPEM string, accessTTL time.Duration) (*JWTTokenIssuer, error) {
-	pemStr := strings.ReplaceAll(privateKeyPEM, "\\n", "\n")
-	privateKey, err := jwt.ParseRSAPrivateKeyFromPEM([]byte(pemStr))
+// NewJWTTokenIssuer signs with the key of privateKeySeed, the base64 of its 32 byte seed.
+func NewJWTTokenIssuer(issuer, privateKeySeed string, accessTTL time.Duration) (*JWTTokenIssuer, error) {
+	privateKey, err := httpauth.ParseMLDSAPrivateKey(privateKeySeed)
 	if err != nil {
 		return nil, fmt.Errorf("parse jwt private key: %w", err)
 	}
@@ -42,7 +40,7 @@ func NewJWTTokenIssuer(issuer, privateKeyPEM string, accessTTL time.Duration) (*
 func (j *JWTTokenIssuer) IssueAccess(user *models.User) (models.AccessToken, error) {
 	now := time.Now()
 	expiresAt := now.Add(j.accessTTL)
-	token := jwt.NewWithClaims(jwt.SigningMethodRS256, httpauth.UserClaims{
+	token := jwt.NewWithClaims(httpauth.SigningMethodMLDSA65, httpauth.UserClaims{
 		Id:   user.Id,
 		Role: string(user.Role),
 		RegisteredClaims: jwt.RegisteredClaims{

@@ -3,16 +3,14 @@ package routes_test
 import (
 	"context"
 	"crypto/rand"
-	"crypto/rsa"
-	"crypto/x509"
 	"encoding/json"
-	"encoding/pem"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/go-chi/chi/v5"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/domain/models"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/infra/security"
@@ -34,21 +32,18 @@ import (
 )
 
 type keyPair struct {
-	privatePEM string
-	publicPEM  string
+	privateSeed string
+	publicKey   string
 }
 
 func newKeyPair(t *testing.T) keyPair {
 	t.Helper()
 
-	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	var seed [mldsa65.SeedSize]byte
+	_, err := rand.Read(seed[:])
 	require.NoError(t, err)
-	der, err := x509.MarshalPKIXPublicKey(&key.PublicKey)
-	require.NoError(t, err)
-	return keyPair{
-		privatePEM: string(pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(key)})),
-		publicPEM:  string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: der})),
-	}
+	privateSeed, publicKey := httpauth.EncodeMLDSAKeys(seed)
+	return keyPair{privateSeed: privateSeed, publicKey: publicKey}
 }
 
 type server struct {
@@ -63,9 +58,9 @@ func newServer(t *testing.T) *server {
 	t.Helper()
 
 	userKeys, foreignKeys := newKeyPair(t), newKeyPair(t)
-	issuer, err := security.NewJWTTokenIssuer("auth-service", userKeys.privatePEM, time.Minute)
+	issuer, err := security.NewJWTTokenIssuer("auth-service", userKeys.privateSeed, time.Minute)
 	require.NoError(t, err)
-	foreignIssuer, err := security.NewJWTTokenIssuer("auth-service", foreignKeys.privatePEM, time.Minute)
+	foreignIssuer, err := security.NewJWTTokenIssuer("auth-service", foreignKeys.privateSeed, time.Minute)
 	require.NoError(t, err)
 
 	user := &models.User{Id: 7, Email: "a@b.com", PasswordHash: "hash:secret-password", Role: models.RoleUser, FCMToken: "fcm"}
@@ -107,7 +102,7 @@ func newServer(t *testing.T) *server {
 		updatefcmtoken.NewUpdateFCMTokenUC(users),
 	)
 
-	authMiddleware, err := httpauth.NewAuthMiddleware(userKeys.publicPEM)
+	authMiddleware, err := httpauth.NewAuthMiddleware(userKeys.publicKey)
 	require.NoError(t, err)
 
 	api := chi.NewRouter()
