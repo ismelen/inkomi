@@ -52,7 +52,6 @@ func TestSQLiteSourceRepository_GetByIdAndUserId_ExistingSource_ReturnsSource(t 
 		Title:    "Title",
 		Filename: "book.epub",
 		Kepubify: true,
-		ToCloud:  true,
 		IsRTL:    true,
 		Size:     &size,
 		IsFile:   true,
@@ -70,7 +69,6 @@ func TestSQLiteSourceRepository_GetByIdAndUserId_ExistingSource_ReturnsSource(t 
 	assert.Equal(t, "Title", source.Title)
 	assert.Equal(t, "book.epub", source.Filename)
 	assert.True(t, source.Kepubify)
-	assert.True(t, source.ToCloud)
 	assert.True(t, source.IsRTL)
 	assert.True(t, source.IsFile)
 	assert.False(t, source.Join)

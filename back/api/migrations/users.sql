@@ -22,21 +22,6 @@ CREATE TABLE IF NOT EXISTS identities (
 
 CREATE INDEX IF NOT EXISTS idx_identities_user ON identities(userId);
 
-CREATE TABLE IF NOT EXISTS dropbox_links (
-	userId INTEGER PRIMARY KEY,
-	accountId TEXT NOT NULL,
-	email TEXT NOT NULL DEFAULT '',
-	refreshTokenEnc TEXT NOT NULL,
-	accessTokenEnc TEXT,
-	accessExpiresAt INTEGER,
-	folder TEXT NOT NULL DEFAULT '',
-
-	FOREIGN KEY (userId)
-		REFERENCES users(id)
-		ON UPDATE CASCADE
-		ON DELETE CASCADE
-);
-
 CREATE TABLE IF NOT EXISTS sessions (
 	id INTEGER PRIMARY KEY,
 	userId INTEGER NOT NULL,
@@ -50,3 +35,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 		ON UPDATE CASCADE
 		ON DELETE CASCADE
 );
+
+-- Dropbox was removed: its links and the sign-ins through it go away.
+DROP TABLE IF EXISTS dropbox_links;
+DELETE FROM identities WHERE provider = 'dropbox';

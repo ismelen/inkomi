@@ -47,7 +47,6 @@ const (
 	defaultJoinMaxBlockMB = 200
 
 	defaultFirebaseCredentialsFile = "firebase.json"
-	defaultDropboxChunkMB          = 64
 
 	defaultGitHubRepo   = "ismelen/inkomi"
 	defaultGitHubAPIURL = "https://api.github.com"
@@ -76,7 +75,6 @@ type AppConfig struct {
 	AccessTokenTTL     time.Duration
 	RefreshTokenTTL    time.Duration
 	GoogleClientIds    []string
-	DropboxAppKey      string
 	TokenEncryptionKey string
 	ExternalTimeout    time.Duration
 
@@ -133,7 +131,6 @@ type AppConfig struct {
 	JoinMaxBlockSize int64
 
 	FirebaseCredentialsFile string
-	DropboxChunkSize        int64
 
 	// GitHubRepo is owner/name of the repository whose releases carry the APK.
 	GitHubRepo   string
@@ -164,7 +161,6 @@ func Load() {
 		AccessTokenTTL:     durationOr(os.Getenv("ACCESS_TOKEN_TTL"), defaultAccessTokenTTL),
 		RefreshTokenTTL:    durationOr(os.Getenv("REFRESH_TOKEN_TTL"), defaultRefreshTokenTTL),
 		GoogleClientIds:    list(os.Getenv("GOOGLE_CLIENT_IDS")),
-		DropboxAppKey:      os.Getenv("DROPBOX_APP_KEY"),
 		TokenEncryptionKey: os.Getenv("TOKEN_ENCRYPTION_KEY"),
 		ExternalTimeout:    durationOr(os.Getenv("EXTERNAL_TIMEOUT"), defaultExternalTimeout),
 
@@ -207,7 +203,6 @@ func Load() {
 		JoinMaxBlockSize: int64(intOr(os.Getenv("JOIN_MAX_BLOCK_MB"), defaultJoinMaxBlockMB)) << 20,
 
 		FirebaseCredentialsFile: stringOr(os.Getenv("FIREBASE_CREDENTIALS_FILE"), defaultFirebaseCredentialsFile),
-		DropboxChunkSize:        int64(intOr(os.Getenv("DROPBOX_CHUNK_MB"), defaultDropboxChunkMB)) << 20,
 
 		GitHubRepo:   stringOr(os.Getenv("GITHUB_REPO"), defaultGitHubRepo),
 		GitHubAPIURL: stringOr(os.Getenv("GITHUB_API_URL"), defaultGitHubAPIURL),

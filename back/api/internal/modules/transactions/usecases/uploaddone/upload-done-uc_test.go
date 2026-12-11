@@ -123,7 +123,6 @@ func TestUploadDoneUC_Execute_Epub_PublishesBaseMessage(t *testing.T) {
 	// Arrange
 	src := fileSource("book.epub")
 	src.Kepubify = true
-	src.ToCloud = true
 
 	// Act
 	_, msg := publish(t, &models.SourceDetail{Source: src})
@@ -135,7 +134,6 @@ func TestUploadDoneUC_Execute_Epub_PublishesBaseMessage(t *testing.T) {
 		"filename": "book.epub",
 		"title":    "Title",
 		"kepubify": true,
-		"toCloud":  true,
 		"size":     float64(100),
 	}, msg)
 }

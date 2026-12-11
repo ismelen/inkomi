@@ -3,12 +3,11 @@ package dtos
 import "github.com/ismelen/inkomi/back/api/internal/modules/auth/domain/models"
 
 type ProfileResponse struct {
-	Id            int                    `json:"id"`
-	Email         string                 `json:"email,omitempty"`
-	EmailVerified bool                   `json:"emailVerified"`
-	HasPassword   bool                   `json:"hasPassword"`
-	Providers     []models.Provider      `json:"providers"`
-	Dropbox       DropboxProfileResponse `json:"dropbox"`
+	Id            int               `json:"id"`
+	Email         string            `json:"email,omitempty"`
+	EmailVerified bool              `json:"emailVerified"`
+	HasPassword   bool              `json:"hasPassword"`
+	Providers     []models.Provider `json:"providers"`
 }
 
 func NewProfileResponse(profile *models.Profile) *ProfileResponse {
@@ -22,6 +21,5 @@ func NewProfileResponse(profile *models.Profile) *ProfileResponse {
 		EmailVerified: profile.User.EmailVerified,
 		HasPassword:   profile.User.HasPassword(),
 		Providers:     providers,
-		Dropbox:       NewDropboxProfileResponse(profile.Dropbox),
 	}
 }

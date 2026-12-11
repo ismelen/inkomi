@@ -10,7 +10,6 @@ func NewResultSource(job jobs.Msg, status SourceStatus) *Source {
 		Title:    job.Title,
 		Filename: job.Filename,
 		Kepubify: job.Kepubify,
-		ToCloud:  job.ToCloud,
 		Status:   status,
 		IsFile:   true,
 		IsResult: true,

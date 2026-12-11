@@ -16,22 +16,17 @@ var errorStatus = []struct {
 	{models.ErrInvalidEmail, http.StatusBadRequest},
 	{models.ErrWeakPassword, http.StatusBadRequest},
 	{models.ErrInvalidDeviceId, http.StatusBadRequest},
-	{models.ErrInvalidDropboxFolder, http.StatusBadRequest},
 	{models.ErrInvalidFCMToken, http.StatusBadRequest},
 	{models.ErrInvalidCredentials, http.StatusUnauthorized},
 	{models.ErrInvalidRefreshToken, http.StatusUnauthorized},
 	{models.ErrInvalidExternalToken, http.StatusUnauthorized},
 	{models.ErrEmailTaken, http.StatusConflict},
-	{models.ErrDropboxAccountTaken, http.StatusConflict},
-	{models.ErrDropboxFolderExists, http.StatusConflict},
-	{models.ErrDropboxFolderMissing, http.StatusNotFound},
 	{models.ErrUserNotFound, http.StatusNotFound},
-	{models.ErrDropboxNotLinked, http.StatusNotFound},
 	{models.ErrFCMTokenNotFound, http.StatusNotFound},
 }
 
 // apiError maps the domain errors to their status. The message is the one of the sentinel,
-// so details wrapped around it (e.g. responses of Google or Dropbox) don't reach the client.
+// so details wrapped around it (e.g. responses of Google) don't reach the client.
 func apiError(err error) error {
 	for _, e := range errorStatus {
 		if errors.Is(err, e.err) {

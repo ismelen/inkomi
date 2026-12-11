@@ -45,7 +45,6 @@ type Source struct {
 	Title       string       `json:"title"`
 	Filename    string       `json:"filename"`
 	Kepubify    bool         `json:"kepubify"`
-	ToCloud     bool         `json:"toCloud"`
 	ConfigKey   *string      `json:"configKey"`
 	IsRTL       bool         `json:"isRtl"`
 	Join        bool         `json:"join"`

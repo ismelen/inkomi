@@ -8,7 +8,6 @@ type UploadItem struct {
 	Filename         string
 	ConfigKey        *string
 	ReadingDirection ReadingDirection
-	ToCloud          bool
 	Kepubify         bool
 	Url              string
 	Id               string

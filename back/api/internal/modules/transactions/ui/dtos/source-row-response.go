@@ -12,7 +12,6 @@ type SourceRowResponse struct {
 	Title       string              `json:"title"`
 	Filename    string              `json:"filename"`
 	Kepubify    bool                `json:"kepubify"`
-	ToCloud     bool                `json:"toCloud"`
 	IsRTL       bool                `json:"isRtl"`
 	Join        bool                `json:"join"`
 	Status      models.SourceStatus `json:"status"`
@@ -33,7 +32,6 @@ func NewSourceRowResponse(s *models.Source) SourceRowResponse {
 		Title:       s.Title,
 		Filename:    s.Filename,
 		Kepubify:    s.Kepubify,
-		ToCloud:     s.ToCloud,
 		IsRTL:       s.IsRTL,
 		Join:        s.Join,
 		Status:      s.Status,

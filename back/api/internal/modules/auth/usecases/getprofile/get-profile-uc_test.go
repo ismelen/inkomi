@@ -11,50 +11,32 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestGetProfileUC_Execute_DropboxLink_Profile(t *testing.T) {
+func TestGetProfileUC_Execute_KnownUser_Profile(t *testing.T) {
 	t.Parallel()
 
-	link := &models.DropboxLink{UserId: 3, Folder: "/Inkomi"}
-	cases := []struct {
-		name  string
-		links *mocks.MockDropboxLinkRepository
-		want  *models.DropboxLink
-	}{
-		{"Linked", &mocks.MockDropboxLinkRepository{
-			GetFn: func(ctx context.Context, userId int) (*models.DropboxLink, error) { return link, nil },
-		}, link},
-		{"Not linked", &mocks.MockDropboxLinkRepository{}, nil},
+	// Arrange
+	users := &mocks.MockUserRepository{
+		GetByIdFn: func(ctx context.Context, id int) (*models.User, error) { return &models.User{Id: id}, nil },
+	}
+	identities := &mocks.MockIdentityRepository{
+		ListProvidersFn: func(ctx context.Context, userId int) ([]models.Provider, error) {
+			return []models.Provider{models.ProviderGoogle}, nil
+		},
 	}
 
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
+	// Act
+	profile, err := getprofile.NewGetProfileUC(users, identities).Execute(context.Background(), 3)
 
-			// Arrange
-			users := &mocks.MockUserRepository{
-				GetByIdFn: func(ctx context.Context, id int) (*models.User, error) { return &models.User{Id: id}, nil },
-			}
-			identities := &mocks.MockIdentityRepository{
-				ListProvidersFn: func(ctx context.Context, userId int) ([]models.Provider, error) {
-					return []models.Provider{models.ProviderGoogle}, nil
-				},
-			}
-
-			// Act
-			profile, err := getprofile.NewGetProfileUC(users, identities, tc.links).Execute(context.Background(), 3)
-
-			// Assert
-			require.NoError(t, err)
-			assert.Equal(t, &models.Profile{User: &models.User{Id: 3}, Providers: []models.Provider{models.ProviderGoogle}, Dropbox: tc.want}, profile)
-		})
-	}
+	// Assert
+	require.NoError(t, err)
+	assert.Equal(t, &models.Profile{User: &models.User{Id: 3}, Providers: []models.Provider{models.ProviderGoogle}}, profile)
 }
 
 func TestGetProfileUC_Execute_UnknownUser_ReturnsErrUserNotFound(t *testing.T) {
 	t.Parallel()
 
 	// Act
-	profile, err := getprofile.NewGetProfileUC(&mocks.MockUserRepository{}, &mocks.MockIdentityRepository{}, &mocks.MockDropboxLinkRepository{}).
+	profile, err := getprofile.NewGetProfileUC(&mocks.MockUserRepository{}, &mocks.MockIdentityRepository{}).
 		Execute(context.Background(), 3)
 
 	// Assert

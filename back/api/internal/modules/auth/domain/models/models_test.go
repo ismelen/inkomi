@@ -3,7 +3,6 @@ package models_test
 import (
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/domain/models"
 	"github.com/stretchr/testify/assert"
@@ -129,66 +128,6 @@ func TestUser_ClaimEmail_Verified_KeepsPassword(t *testing.T) {
 			// Assert
 			assert.True(t, user.EmailVerified)
 			assert.Equal(t, tc.password, user.PasswordHash)
-		})
-	}
-}
-
-func TestNormalizeDropboxFolder_Input_Result(t *testing.T) {
-	t.Parallel()
-
-	cases := []struct {
-		name   string
-		input  string
-		folder string
-		err    error
-	}{
-		{"Root", "", "", nil},
-		{"Slash", "/", "", nil},
-		{"Without slashes", "Inkomi", "/Inkomi", nil},
-		{"Nested with trailing slash", "/Inkomi/Books/", "/Inkomi/Books", nil},
-		{"Double slash", "/a//b", "", models.ErrInvalidDropboxFolder},
-		{"Dot dot", "/a/../b", "", models.ErrInvalidDropboxFolder},
-		{"Control char", "/a\nb", "", models.ErrInvalidDropboxFolder},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
-
-			// Act
-			folder, err := models.NormalizeDropboxFolder(tc.input)
-
-			// Assert
-			assert.ErrorIs(t, err, tc.err)
-			assert.Equal(t, tc.folder, folder)
-		})
-	}
-}
-
-func TestDropboxLink_HasValidAccess_Expiry_Result(t *testing.T) {
-	t.Parallel()
-
-	now := time.Now()
-	cases := []struct {
-		name   string
-		access models.AccessToken
-		valid  bool
-	}{
-		{"No token", models.AccessToken{ExpiresAt: now.Add(time.Hour)}, false},
-		{"Valid", models.AccessToken{Token: "t", ExpiresAt: now.Add(time.Hour)}, true},
-		{"Inside margin", models.AccessToken{Token: "t", ExpiresAt: now.Add(time.Minute)}, false},
-		{"Expired", models.AccessToken{Token: "t", ExpiresAt: now.Add(-time.Minute)}, false},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
-
-			// Arrange
-			link := &models.DropboxLink{Access: tc.access}
-
-			// Act & Assert
-			assert.Equal(t, tc.valid, link.HasValidAccess(now, 5*time.Minute))
 		})
 	}
 }

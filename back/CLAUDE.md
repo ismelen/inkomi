@@ -28,7 +28,7 @@ Cada módulo se divide en estas carpetas (solo las que tengan contenido):
 domain/models/      entidades, enums, errores centinela (errors.go)
 domain/ports/       interfaces, una por fichero
 usecases/<caso>/    un paquete por UC;  usecases/mocks/
-infra/<adaptador>/  repositories, datasources, queue, cloud, sockethub, dropbox…
+infra/<adaptador>/  repositories, datasources, queue, cloud, sockethub, kobocodec…
 shared/             utilidades sin lógica de negocio
 ui/                 entrada HTTP: dtos, handlers, routes, middlewares, requtil
 ```

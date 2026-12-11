@@ -2,8 +2,6 @@ package repositories_test
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/base64"
 	"errors"
 	"path/filepath"
 	"testing"
@@ -12,7 +10,6 @@ import (
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/domain/models"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/infra/datasources"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/infra/repositories"
-	"github.com/ismelen/inkomi/back/api/internal/modules/auth/infra/security"
 	"github.com/ismelen/inkomi/back/api/migrations"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -128,7 +125,6 @@ func TestSQLiteIdentityRepository_CreateGetList_RoundTrip(t *testing.T) {
 
 	// Act
 	require.NoError(t, identities.Create(ctx, models.Identity{Provider: models.ProviderGoogle, Subject: "g-1", UserId: user.Id}))
-	require.NoError(t, identities.Create(ctx, models.Identity{Provider: models.ProviderDropbox, Subject: "dbid:1", UserId: user.Id}))
 	duplicateErr := identities.Create(ctx, models.Identity{Provider: models.ProviderGoogle, Subject: "g-1", UserId: user.Id})
 	identity, err := identities.Get(ctx, models.ProviderGoogle, "g-1")
 	_, missingErr := identities.Get(ctx, models.ProviderGoogle, "g-2")
@@ -140,7 +136,7 @@ func TestSQLiteIdentityRepository_CreateGetList_RoundTrip(t *testing.T) {
 	assert.Error(t, duplicateErr)
 	assert.Equal(t, &models.Identity{Provider: models.ProviderGoogle, Subject: "g-1", UserId: user.Id}, identity)
 	assert.ErrorIs(t, missingErr, models.ErrIdentityNotFound)
-	assert.Equal(t, []models.Provider{models.ProviderDropbox, models.ProviderGoogle}, providers)
+	assert.Equal(t, []models.Provider{models.ProviderGoogle}, providers)
 }
 
 func TestSQLiteSessionRepository_Rotate_Session_Result(t *testing.T) {
@@ -173,75 +169,6 @@ func TestSQLiteSessionRepository_Rotate_Session_Result(t *testing.T) {
 	assert.ErrorIs(t, replacedErr, models.ErrInvalidRefreshToken)
 	assert.ErrorIs(t, expiredErr, models.ErrInvalidRefreshToken)
 	assert.ErrorIs(t, loggedOutErr, models.ErrInvalidRefreshToken)
-}
-
-func newDropboxRepository(t *testing.T, ds *datasources.SQLiteDatasource) *repositories.SQLiteDropboxLinkRepository {
-	t.Helper()
-
-	key := make([]byte, 32)
-	_, err := rand.Read(key)
-	require.NoError(t, err)
-	cipher, err := security.NewAESTokenCipher(base64.StdEncoding.EncodeToString(key))
-	require.NoError(t, err)
-	return repositories.NewSQLiteDropboxLinkRepository(ds.DB, cipher)
-}
-
-func TestSQLiteDropboxLinkRepository_Lifecycle_PersistsEncryptedTokens(t *testing.T) {
-	t.Parallel()
-
-	// Arrange
-	ctx := context.Background()
-	ds := newDatasource(t)
-	users := repositories.NewSQLiteUserRepository(ds.DB)
-	links := newDropboxRepository(t, ds)
-	user := createUser(t, users, "a@b.com")
-	expiresAt := time.Unix(time.Now().Add(time.Hour).Unix(), 0)
-	account := models.ExternalAccount{Subject: "dbid:1", Email: "a@b.com"}
-
-	// Act
-	require.NoError(t, links.Save(ctx, models.NewDropboxLink(user.Id, account, "refresh-1", models.AccessToken{})))
-	require.NoError(t, links.UpdateFolder(ctx, user.Id, "/Inkomi"))
-	require.NoError(t, links.Save(ctx, models.NewDropboxLink(user.Id, account, "refresh-2", models.AccessToken{})))
-	require.NoError(t, links.UpdateAccess(ctx, user.Id, models.AccessToken{Token: "access", ExpiresAt: expiresAt}))
-	link, err := links.Get(ctx, user.Id)
-
-	var stored string
-	require.NoError(t, ds.DB.QueryRow(`SELECT refreshTokenEnc FROM dropbox_links`).Scan(&stored))
-
-	// Assert
-	require.NoError(t, err)
-	assert.Equal(t, &models.DropboxLink{
-		UserId:       user.Id,
-		AccountId:    "dbid:1",
-		Email:        "a@b.com",
-		RefreshToken: "refresh-2",
-		Access:       models.AccessToken{Token: "access", ExpiresAt: expiresAt},
-		Folder:       "/Inkomi",
-	}, link)
-	assert.NotContains(t, stored, "refresh")
-}
-
-func TestSQLiteDropboxLinkRepository_NotLinked_ReturnsErrDropboxNotLinked(t *testing.T) {
-	t.Parallel()
-
-	// Arrange
-	ctx := context.Background()
-	ds := newDatasource(t)
-	users := repositories.NewSQLiteUserRepository(ds.DB)
-	links := newDropboxRepository(t, ds)
-	user := createUser(t, users, "a@b.com")
-	require.NoError(t, links.Save(ctx, models.NewDropboxLink(user.Id, models.ExternalAccount{Subject: "s"}, "r", models.AccessToken{})))
-
-	// Act
-	require.NoError(t, links.Delete(ctx, user.Id))
-	_, getErr := links.Get(ctx, user.Id)
-	folderErr := links.UpdateFolder(ctx, user.Id, "/x")
-	accessErr := links.UpdateAccess(ctx, user.Id, models.AccessToken{Token: "a"})
-
-	// Assert
-	assert.ErrorIs(t, getErr, models.ErrDropboxNotLinked)
-	assert.ErrorIs(t, folderErr, models.ErrDropboxNotLinked)
-	assert.ErrorIs(t, accessErr, models.ErrDropboxNotLinked)
 }
 
 func TestSQLiteDatasource_ExecuteTx_Error_RollsBack(t *testing.T) {

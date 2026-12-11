@@ -11,33 +11,17 @@ import (
 
 var _ ports.IUserSettings = (*AuthUserSettings)(nil)
 
-type IGetDropboxAccess interface {
-	Execute(ctx context.Context, userId int) (*authmodels.DropboxLink, error)
-}
-
 type IGetFCMToken interface {
 	Execute(ctx context.Context, userId int) (string, error)
 }
 
 // AuthUserSettings reads the user settings straight from the use cases of the auth module.
 type AuthUserSettings struct {
-	getDropboxAccess IGetDropboxAccess
-	getFCMToken      IGetFCMToken
+	getFCMToken IGetFCMToken
 }
 
-func NewAuthUserSettings(getDropboxAccess IGetDropboxAccess, getFCMToken IGetFCMToken) *AuthUserSettings {
-	return &AuthUserSettings{getDropboxAccess: getDropboxAccess, getFCMToken: getFCMToken}
-}
-
-func (a *AuthUserSettings) GetDropboxAccount(ctx context.Context, userId int) (*models.DropboxAccount, error) {
-	link, err := a.getDropboxAccess.Execute(ctx, userId)
-	if errors.Is(err, authmodels.ErrDropboxNotLinked) || errors.Is(err, authmodels.ErrUserNotFound) {
-		return nil, models.ErrDropboxNotLinked
-	}
-	if err != nil {
-		return nil, err
-	}
-	return models.NewDropboxAccount(link.Access.Token, link.Folder)
+func NewAuthUserSettings(getFCMToken IGetFCMToken) *AuthUserSettings {
+	return &AuthUserSettings{getFCMToken: getFCMToken}
 }
 
 func (a *AuthUserSettings) GetFCMToken(ctx context.Context, userId int) (string, error) {

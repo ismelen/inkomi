@@ -206,7 +206,6 @@ func (j *JoinEpubsUC) processBlock(ctx context.Context, parent *jobs.Parent, blo
 		Title:    title,
 		Filename: filename,
 		Kepubify: first.Kepubify,
-		ToCloud:  first.ToCloud,
 		Result:   &jobs.Result{ParentId: parent.Id, Index: index, Total: total},
 	}
 

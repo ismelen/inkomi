@@ -6,7 +6,6 @@ import (
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/domain/models"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/ui/dtos"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/ui/requtil"
-	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/dropboxlogin"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/googlelogin"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/login"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/logout"
@@ -18,7 +17,6 @@ type AuthHandler struct {
 	registerUC       *register.RegisterUC
 	loginUC          *login.LoginUC
 	googleLoginUC    *googlelogin.GoogleLoginUC
-	dropboxLoginUC   *dropboxlogin.DropboxLoginUC
 	refreshSessionUC *refreshsession.RefreshSessionUC
 	logoutUC         *logout.LogoutUC
 }
@@ -27,7 +25,6 @@ func NewAuthHandler(
 	registerUC *register.RegisterUC,
 	loginUC *login.LoginUC,
 	googleLoginUC *googlelogin.GoogleLoginUC,
-	dropboxLoginUC *dropboxlogin.DropboxLoginUC,
 	refreshSessionUC *refreshsession.RefreshSessionUC,
 	logoutUC *logout.LogoutUC,
 ) *AuthHandler {
@@ -35,7 +32,6 @@ func NewAuthHandler(
 		registerUC:       registerUC,
 		loginUC:          loginUC,
 		googleLoginUC:    googleLoginUC,
-		dropboxLoginUC:   dropboxLoginUC,
 		refreshSessionUC: refreshSessionUC,
 		logoutUC:         logoutUC,
 	}
@@ -66,15 +62,6 @@ func (a *AuthHandler) HandleGoogleLogin(r *http.Request) (*dtos.TokensResponse, 
 		return nil, err
 	}
 	return tokens(a.googleLoginUC.Execute(r.Context(), req.IdToken, req.DeviceId))
-}
-
-// HandleDropboxLogin serves POST /auth/dropbox.
-func (a *AuthHandler) HandleDropboxLogin(r *http.Request) (*dtos.TokensResponse, error) {
-	req, err := requtil.DecodeJSON[dtos.DropboxLoginRequest](r)
-	if err != nil {
-		return nil, err
-	}
-	return tokens(a.dropboxLoginUC.Execute(r.Context(), req.RefreshToken, req.DeviceId))
 }
 
 // HandleRefresh serves POST /auth/refresh.

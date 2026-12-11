@@ -9,7 +9,6 @@ type Msg struct {
 	Filename string `json:"filename"`
 	Title    string `json:"title"`
 	Kepubify bool   `json:"kepubify"`
-	ToCloud  bool   `json:"toCloud"`
 	ErrorMsg string `json:"errorMsg,omitempty"`
 	Size     int64  `json:"size,omitempty"`
 

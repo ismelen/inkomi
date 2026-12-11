@@ -11,7 +11,6 @@ func SetupAuthRoutes(api chi.Router, handler *handlers.AuthHandler) {
 		r.Post("/register", requtil.Wrap(handler.HandleRegister))
 		r.Post("/login", requtil.Wrap(handler.HandleLogin))
 		r.Post("/google", requtil.Wrap(handler.HandleGoogleLogin))
-		r.Post("/dropbox", requtil.Wrap(handler.HandleDropboxLogin))
 		r.Post("/refresh", requtil.Wrap(handler.HandleRefresh))
 		r.Post("/logout", requtil.Wrap(handler.HandleLogout))
 	})

@@ -2,7 +2,6 @@ package models
 
 import (
 	"fmt"
-	"strconv"
 
 	"github.com/ismelen/inkomi/back/api/internal/platform/jobs"
 )
@@ -21,20 +20,14 @@ func NewSentMessage(msg jobs.Msg) PushMessage {
 		name = msg.Filename
 	}
 
-	body := fmt.Sprintf("%s is ready", name)
-	if msg.ToCloud {
-		body = fmt.Sprintf("%s was sent to Dropbox", name)
-	}
-
 	data := map[string]string{
 		"type":     PushTypeSent,
 		"id":       msg.Id,
 		"filename": msg.Filename,
-		"toCloud":  strconv.FormatBool(msg.ToCloud),
 	}
 	if msg.Result != nil {
 		data["parentId"] = msg.Result.ParentId
 	}
 
-	return PushMessage{Title: "Book ready", Body: body, Data: data}
+	return PushMessage{Title: "Book ready", Body: fmt.Sprintf("%s is ready", name), Data: data}
 }

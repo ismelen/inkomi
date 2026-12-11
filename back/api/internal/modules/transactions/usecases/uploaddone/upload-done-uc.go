@@ -62,7 +62,6 @@ func (u *UploadDoneUC) buildJob(src *models.SourceDetail) (jobs.Subject, jobs.Ms
 		Filename: src.Filename,
 		Title:    src.Title,
 		Kepubify: src.Kepubify,
-		ToCloud:  src.ToCloud,
 	}
 	if src.Size != nil {
 		msg.Size = *src.Size

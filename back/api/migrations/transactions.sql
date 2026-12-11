@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS source (
 	title TEXT NOT NULL,
 	filename TEXT NOT NULL,
 	kepubify BOOLEAN NOT NULL DEFAULT FALSE,
+	-- unused since Dropbox was removed; kept because the schema has no ALTER step
 	toCLoud BOOLEAN NOT NULL DEFAULT FALSE,
 	
 	configKey TEXT,

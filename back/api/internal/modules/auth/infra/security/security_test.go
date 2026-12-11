@@ -4,7 +4,6 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
-	"encoding/base64"
 	"encoding/pem"
 	"strings"
 	"testing"
@@ -130,69 +129,4 @@ func TestNewJWTTokenIssuer_InvalidKey_ReturnsError(t *testing.T) {
 	// Assert
 	assert.Error(t, err)
 	assert.Nil(t, issuer)
-}
-
-func newKey(t *testing.T) string {
-	t.Helper()
-
-	key := make([]byte, 32)
-	_, err := rand.Read(key)
-	require.NoError(t, err)
-	return base64.StdEncoding.EncodeToString(key)
-}
-
-func TestAESTokenCipher_Decrypt_Ciphertext_Result(t *testing.T) {
-	t.Parallel()
-
-	// Arrange
-	cipher, err := security.NewAESTokenCipher(newKey(t))
-	require.NoError(t, err)
-	other, err := security.NewAESTokenCipher(newKey(t))
-	require.NoError(t, err)
-
-	encrypted, err := cipher.Encrypt("dropbox-refresh-token")
-	require.NoError(t, err)
-	raw, err := base64.StdEncoding.DecodeString(encrypted)
-	require.NoError(t, err)
-	raw[len(raw)-1] ^= 1
-	tampered := base64.StdEncoding.EncodeToString(raw)
-
-	// Act
-	plain, err := cipher.Decrypt(encrypted)
-	_, otherErr := other.Decrypt(encrypted)
-	_, tamperedErr := cipher.Decrypt(tampered)
-	_, garbageErr := cipher.Decrypt("garbage")
-
-	// Assert
-	require.NoError(t, err)
-	assert.Equal(t, "dropbox-refresh-token", plain)
-	assert.NotContains(t, encrypted, "dropbox")
-	assert.ErrorIs(t, otherErr, security.ErrInvalidCiphertext)
-	assert.ErrorIs(t, tamperedErr, security.ErrInvalidCiphertext)
-	assert.ErrorIs(t, garbageErr, security.ErrInvalidCiphertext)
-}
-
-func TestNewAESTokenCipher_InvalidKey_ReturnsError(t *testing.T) {
-	t.Parallel()
-
-	cases := []struct {
-		name string
-		key  string
-	}{
-		{"Not base64", "%%%"},
-		{"Short", base64.StdEncoding.EncodeToString([]byte("short"))},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
-
-			// Act
-			cipher, err := security.NewAESTokenCipher(tc.key)
-
-			// Assert
-			assert.Error(t, err)
-			assert.Nil(t, cipher)
-		})
-	}
 }

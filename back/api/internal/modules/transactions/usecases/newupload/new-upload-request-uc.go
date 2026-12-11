@@ -140,7 +140,6 @@ func (n *NewUploadRequestUC) saveSource(ctx context.Context, op *uploadOperation
 	if parent != nil {
 		src.Kepubify = parent.Kepubify
 		src.ReadingDirection = parent.ReadingDirection
-		src.ToCloud = parent.ToCloud
 		parentId = new(parent.Id)
 
 		if configHash == nil && parent.ConfigKey != nil {
@@ -164,7 +163,6 @@ func (n *NewUploadRequestUC) saveSource(ctx context.Context, op *uploadOperation
 		Title:     src.Title,
 		Filename:  src.Filename,
 		Kepubify:  src.Kepubify,
-		ToCloud:   src.ToCloud,
 		ConfigKey: configHash,
 		IsRTL:     src.ReadingDirection == models.ReadingDirectionRTL,
 		Join:      join,

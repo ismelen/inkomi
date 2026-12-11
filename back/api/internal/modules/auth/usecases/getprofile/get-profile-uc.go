@@ -2,7 +2,6 @@ package getprofile
 
 import (
 	"context"
-	"errors"
 
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/domain/models"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/domain/ports"
@@ -11,11 +10,10 @@ import (
 type GetProfileUC struct {
 	users      ports.IUserRepository
 	identities ports.IIdentityRepository
-	links      ports.IDropboxLinkRepository
 }
 
-func NewGetProfileUC(users ports.IUserRepository, identities ports.IIdentityRepository, links ports.IDropboxLinkRepository) *GetProfileUC {
-	return &GetProfileUC{users: users, identities: identities, links: links}
+func NewGetProfileUC(users ports.IUserRepository, identities ports.IIdentityRepository) *GetProfileUC {
+	return &GetProfileUC{users: users, identities: identities}
 }
 
 func (g *GetProfileUC) Execute(ctx context.Context, userId int) (*models.Profile, error) {
@@ -29,10 +27,5 @@ func (g *GetProfileUC) Execute(ctx context.Context, userId int) (*models.Profile
 		return nil, err
 	}
 
-	link, err := g.links.Get(ctx, userId)
-	if err != nil && !errors.Is(err, models.ErrDropboxNotLinked) {
-		return nil, err
-	}
-
-	return &models.Profile{User: user, Providers: providers, Dropbox: link}, nil
+	return &models.Profile{User: user, Providers: providers}, nil
 }

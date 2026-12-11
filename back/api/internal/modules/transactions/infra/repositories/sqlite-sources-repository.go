@@ -15,7 +15,7 @@ import (
 )
 
 const sourceColumns = `
-	s.id, s.userId, s.title, s.filename, s.kepubify, s.toCloud, s.configKey,
+	s.id, s.userId, s.title, s.filename, s.kepubify, s.configKey,
 	s.isRtl, s."join", s.status, s.errorMsg, s.size, s.isFile,
 	s.createdAt, s.updatedAt, s.completedAt, s.parentId, s.position, s.isResult`
 
@@ -42,10 +42,10 @@ func (r *SQLiteSourceRepository) Create(ctx context.Context, source *models.Sour
 
 	query := `
 		INSERT INTO source (
-			id, userId, title, filename, kepubify, toCloud, configKey,
+			id, userId, title, filename, kepubify, configKey,
 			isRtl, "join", size, isFile, parentId, position
 		) VALUES (
-			?, ?, ?, ?, ?, ?, ?,
+			?, ?, ?, ?, ?, ?,
 			?, ?, ?, ?, ?, ?
 		)
 	`
@@ -55,7 +55,6 @@ func (r *SQLiteSourceRepository) Create(ctx context.Context, source *models.Sour
 		source.Title,
 		source.Filename,
 		source.Kepubify,
-		source.ToCloud,
 		source.ConfigKey,
 		source.IsRTL,
 		source.Join,
@@ -271,10 +270,10 @@ func (r *SQLiteSourceRepository) UpdateErrorMsg(ctx context.Context, id string, 
 func (r *SQLiteSourceRepository) UpsertResult(ctx context.Context, result *models.Source) error {
 	query := `
 		INSERT INTO source (
-			id, userId, title, filename, kepubify, toCloud,
+			id, userId, title, filename, kepubify,
 			status, errorMsg, size, isFile, parentId, position, isResult, completedAt
 		) VALUES (
-			?, ?, ?, ?, ?, ?,
+			?, ?, ?, ?, ?,
 			?, ?, ?, TRUE, ?, ?, TRUE,
 			CASE WHEN ? IN ('done', 'sent', 'failed', 'cancelled') THEN CURRENT_TIMESTAMP END
 		)
@@ -293,7 +292,6 @@ func (r *SQLiteSourceRepository) UpsertResult(ctx context.Context, result *model
 		result.Title,
 		result.Filename,
 		result.Kepubify,
-		result.ToCloud,
 		result.Status,
 		result.ErrorMsg,
 		result.Size,
@@ -341,7 +339,7 @@ func (r *SQLiteSourceRepository) Delete(ctx context.Context, id string, userId i
 // sourceFields returns the scan destinations matching sourceColumns.
 func sourceFields(s *models.Source) []any {
 	return []any{
-		&s.Id, &s.UserId, &s.Title, &s.Filename, &s.Kepubify, &s.ToCloud, &s.ConfigKey,
+		&s.Id, &s.UserId, &s.Title, &s.Filename, &s.Kepubify, &s.ConfigKey,
 		&s.IsRTL, &s.Join, &s.Status, &s.ErrorMsg, &s.Size, &s.IsFile,
 		&s.CreatedAt, &s.UpdatedAt, &s.CompletedAt, &s.ParentId, &s.Position, &s.IsResult,
 	}

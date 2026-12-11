@@ -18,13 +18,8 @@ import (
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/infra/security"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/ui/handlers"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/ui/routes"
-	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/createdropboxfolder"
-	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/dropboxlogin"
-	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/getdropboxaccess"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/getprofile"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/googlelogin"
-	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/linkdropbox"
-	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/listdropboxfolders"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/login"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/logout"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/mocks"
@@ -32,8 +27,6 @@ import (
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/register"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/socialsignin"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/startsession"
-	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/unlinkdropbox"
-	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/updatedropboxfolder"
 	"github.com/ismelen/inkomi/back/api/internal/modules/auth/usecases/updatefcmtoken"
 	"github.com/ismelen/inkomi/back/api/internal/platform/httpauth"
 	"github.com/stretchr/testify/assert"
@@ -65,7 +58,7 @@ type server struct {
 }
 
 // newServer wires the real handlers and use cases over in-memory mocks with user 7, who has
-// an FCM token and no Dropbox account.
+// an FCM token.
 func newServer(t *testing.T) *server {
 	t.Helper()
 
@@ -98,10 +91,7 @@ func newServer(t *testing.T) *server {
 		},
 	}
 	sessions, identities := &mocks.MockSessionRepository{}, &mocks.MockIdentityRepository{}
-	links := &mocks.MockDropboxLinkRepository{
-		UpdateFolderFn: func(ctx context.Context, userId int, folder string) error { return models.ErrDropboxNotLinked },
-	}
-	hasher, oauth := &mocks.MockPasswordHasher{}, &mocks.MockDropboxOAuth{}
+	hasher := &mocks.MockPasswordHasher{}
 
 	startSession := startsession.NewStartSessionUC(sessions, issuer, time.Hour)
 	signIn := socialsignin.NewSocialSignInUC(&mocks.MockTxManager{}, users, identities)
@@ -109,18 +99,12 @@ func newServer(t *testing.T) *server {
 		register.NewRegisterUC(users, hasher, startSession),
 		login.NewLoginUC(users, hasher, startSession),
 		googlelogin.NewGoogleLoginUC(&mocks.MockGoogleVerifier{}, signIn, startSession),
-		dropboxlogin.NewDropboxLoginUC(oauth, links, signIn, startSession),
 		refreshsession.NewRefreshSessionUC(sessions, users, issuer, time.Hour),
 		logout.NewLogoutUC(sessions, issuer),
 	)
 	usersHandler := handlers.NewUsersHandler(
-		getprofile.NewGetProfileUC(users, identities, links),
+		getprofile.NewGetProfileUC(users, identities),
 		updatefcmtoken.NewUpdateFCMTokenUC(users),
-		linkdropbox.NewLinkDropboxUC(oauth, identities, links),
-		updatedropboxfolder.NewUpdateDropboxFolderUC(links),
-		unlinkdropbox.NewUnlinkDropboxUC(links),
-		listdropboxfolders.NewListDropboxFoldersUC(getdropboxaccess.NewGetDropboxAccessUC(links, oauth), &mocks.MockDropboxFiles{}),
-		createdropboxfolder.NewCreateDropboxFolderUC(getdropboxaccess.NewGetDropboxAccessUC(links, oauth), &mocks.MockDropboxFiles{}),
 	)
 
 	authMiddleware, err := httpauth.NewAuthMiddleware(userKeys.publicPEM)
@@ -167,19 +151,12 @@ func TestRoutes_Requests_Status(t *testing.T) {
 		{"Login", http.MethodPost, "/auth/login", nil, `{"email":"a@b.com","password":"secret-password","deviceId":"d"}`, http.StatusOK},
 		{"Login wrong password", http.MethodPost, "/auth/login", nil, `{"email":"a@b.com","password":"wrong-password","deviceId":"d"}`, http.StatusUnauthorized},
 		{"Google invalid token", http.MethodPost, "/auth/google", nil, `{"idToken":"x","deviceId":"d"}`, http.StatusUnauthorized},
-		{"Dropbox invalid token", http.MethodPost, "/auth/dropbox", nil, `{"refreshToken":"x","deviceId":"d"}`, http.StatusUnauthorized},
 		{"Refresh unknown token", http.MethodPost, "/auth/refresh", nil, `{"refreshToken":"x"}`, http.StatusUnauthorized},
 		{"Logout", http.MethodPost, "/auth/logout", nil, `{"refreshToken":"x"}`, http.StatusNoContent},
 		{"Profile without token", http.MethodGet, "/users/me", nil, "", http.StatusUnauthorized},
 		{"Profile with foreign token", http.MethodGet, "/users/me", func(s *server) string { return s.foreignToken }, "", http.StatusUnauthorized},
 		{"Profile", http.MethodGet, "/users/me", func(s *server) string { return s.userToken }, "", http.StatusOK},
 		{"Update fcm token", http.MethodPut, "/users/me/fcm-token", func(s *server) string { return s.userToken }, `{"token":"new"}`, http.StatusNoContent},
-		{"Folder invalid", http.MethodPut, "/users/me/dropbox/folder", func(s *server) string { return s.userToken }, `{"folder":"/a/../b"}`, http.StatusBadRequest},
-		{"Folder not linked", http.MethodPut, "/users/me/dropbox/folder", func(s *server) string { return s.userToken }, `{"folder":"/a"}`, http.StatusNotFound},
-		{"List folders not linked", http.MethodGet, "/users/me/dropbox/folders?path=/a", func(s *server) string { return s.userToken }, "", http.StatusNotFound},
-		{"List folders invalid path", http.MethodGet, "/users/me/dropbox/folders?path=/a/../b", func(s *server) string { return s.userToken }, "", http.StatusBadRequest},
-		{"Create folder root", http.MethodPost, "/users/me/dropbox/folders", func(s *server) string { return s.userToken }, `{"path":"/"}`, http.StatusBadRequest},
-		{"Unlink dropbox", http.MethodDelete, "/users/me/dropbox", func(s *server) string { return s.userToken }, "", http.StatusNoContent},
 	}
 
 	for _, tc := range cases {
