@@ -30,13 +30,11 @@
     "register": "Create account",
     "orContinueWith": "or continue with",
     "google": "Continue with Google",
-    "googleUnavailable": "Google isn't configured in this environment",
-    "dropbox": "Continue with Dropbox"
+    "googleUnavailable": "Google isn't configured in this environment"
   },
   "home": {
     "searchPlaceholder": "Search books…",
     "empty": "Add files or folders, or search books to start",
-    "dropbox": "Dropbox",
     "send": "SEND",
     "selected_one": "{{count}} item selected",
     "selected_other": "{{count}} items selected",
@@ -175,7 +173,7 @@
     "offline": "No realtime connection",
     "cancel": "Cancel",
     "cancelTitle": "Cancel the send?",
-    "cancelMessage": "Whatever is left to process stops and its files are deleted from the server. What was already sent to Dropbox stays.",
+    "cancelMessage": "Whatever is left to process stops and its files are deleted from the server.",
     "cancelKeep": "Keep going"
   },
   "history": {
@@ -196,7 +194,8 @@
     "saved": "Saved",
     "results": "Results",
     "loadingMore": "Loading more…",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "expired": "Expired"
   },
   "settings": {
     "title": "Settings",
@@ -206,13 +205,6 @@
     "reader": "Reader",
     "readerSize": "{{width}} × {{height}} px",
     "readerKepub": "{{width}} × {{height}} px · automatic kepubify",
-    "dropbox": "Dropbox",
-    "connected": "Connected",
-    "disconnected": "Not connected",
-    "connect": "Connect",
-    "disconnect": "Disconnect",
-    "folder": "Folder",
-    "toCloudDefault": "Save to Dropbox by default",
     "notifications": "Notifications",
     "notificationsDenied": "The browser blocks Inkomi's notifications: allow them in the site permissions",
     "language": "Language",
@@ -221,8 +213,7 @@
     "accountHint": "Sign in with {{providers}}",
     "providers": {
       "email": "email",
-      "google": "Google",
-      "dropbox": "Dropbox"
+      "google": "Google"
     },
     "browserNotifications": "Browser notifications",
     "notificationsUnsupported": "This browser doesn't support notifications",
@@ -233,9 +224,16 @@
       "dark": "Dark"
     },
     "preferences": "Preferences",
-    "connectedAs": "Connected · {{email}}",
-    "change": "Change",
-    "folderPlaceholder": "/Apps/Inkomi"
+    "kobo": {
+      "title": "Kobo",
+      "hint": "Open this link in the Kobo browser to download the books finished in the last 24 h. No sign in needed.",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "rotate": "Generate a new link",
+      "rotateTitle": "Generate a new link?",
+      "rotateBody": "The current link will stop working. Use it if you shared the link by mistake.",
+      "rotated": "New link generated"
+    }
   },
   "languages": {
     "es": "Español",
@@ -248,14 +246,11 @@
     "invalidEmail": "The email is not valid",
     "weakPassword": "The password must have between 8 and 128 characters",
     "invalidDeviceId": "Invalid device id",
-    "invalidDropboxFolder": "The Dropbox folder is not valid",
     "emailTaken": "There is already an account with that email",
     "invalidCredentials": "Wrong email or password",
     "sessionExpired": "Your session expired, sign in again",
     "invalidExternalToken": "The external account couldn't be verified",
     "userNotFound": "The user doesn't exist",
-    "dropboxNotLinked": "Dropbox is not linked",
-    "dropboxAccountTaken": "That Dropbox account is linked to another user",
     "invalidFcmToken": "Notifications couldn't be enabled",
     "emptyQuery": "Type something to search",
     "noMirror": "The library is not available right now, try later",
@@ -268,7 +263,8 @@
     "noRelease": "No version has been published",
     "releaseUnavailable": "Updates can't be checked right now",
     "insufficientStorage": "The server is out of space right now. Try again later",
-    "sourceNotCancellable": "This send already finished"
+    "sourceNotCancellable": "This send already finished",
+    "expired": "The file is no longer available: files are kept for 24 h"
   },
   "nav": {
     "list": "List",
@@ -276,10 +272,6 @@
     "search": "Search books",
     "settings": "Settings",
     "menu": "Navigation"
-  },
-  "shell": {
-    "dropboxConnected": "Dropbox connected",
-    "dropboxDisconnected": "Dropbox not connected"
   },
   "list": {
     "title": "List",
@@ -314,9 +306,5 @@
   "notifications": {
     "sentTitle": "Sent",
     "sentBody": "{{title}} has been sent"
-  },
-  "oauth": {
-    "connecting": "Connecting to Dropbox…",
-    "failed": "Couldn't connect to Dropbox"
   }
 }

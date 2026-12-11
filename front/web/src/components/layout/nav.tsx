@@ -62,7 +62,6 @@ export function Sidebar({ disabled }: { disabled?: boolean }) {
   const queueCount = useActivity((s) => s.queue.length);
   const profile = useProfile((s) => s.profile);
   const signOut = useSession((s) => s.signOut);
-  const linked = profile?.dropbox.linked ?? false;
 
   return (
     <aside
@@ -107,10 +106,6 @@ export function Sidebar({ disabled }: { disabled?: boolean }) {
       {!disabled && (
         <div className="mt-auto hidden rounded-lg bg-subtle p-3 lg:block">
           <p className="truncate text-sm font-medium">{profile?.email ?? '…'}</p>
-          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-            <span className={cx('size-2 rounded-full', linked ? 'bg-success' : 'bg-line')} />
-            {linked ? t('shell.dropboxConnected') : t('shell.dropboxDisconnected')}
-          </p>
           <button
             type="button"
             onClick={() => void signOut()}

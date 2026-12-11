@@ -30,13 +30,11 @@
     "register": "Crear cuenta",
     "orContinueWith": "o continúa con",
     "google": "Continuar con Google",
-    "googleUnavailable": "Google no está configurado en este entorno",
-    "dropbox": "Continuar con Dropbox"
+    "googleUnavailable": "Google no está configurado en este entorno"
   },
   "home": {
     "searchPlaceholder": "Buscar libros…",
     "empty": "Añade archivos o carpetas, o busca libros para empezar",
-    "dropbox": "Dropbox",
     "send": "SEND",
     "selected_one": "{{count}} elemento seleccionado",
     "selected_other": "{{count}} elementos seleccionados",
@@ -175,7 +173,7 @@
     "offline": "Sin conexión en tiempo real",
     "cancel": "Cancelar",
     "cancelTitle": "¿Cancelar el envío?",
-    "cancelMessage": "Se detiene lo que quede por procesar y se borran sus archivos del servidor. Lo ya enviado a Dropbox se queda.",
+    "cancelMessage": "Se detiene lo que quede por procesar y se borran sus archivos del servidor.",
     "cancelKeep": "Seguir"
   },
   "history": {
@@ -196,7 +194,8 @@
     "saved": "Guardado",
     "results": "Resultados",
     "loadingMore": "Cargando más…",
-    "cancelled": "Cancelado"
+    "cancelled": "Cancelado",
+    "expired": "Caducado"
   },
   "settings": {
     "title": "Ajustes",
@@ -206,13 +205,6 @@
     "reader": "Lector",
     "readerSize": "{{width}} × {{height}} px",
     "readerKepub": "{{width}} × {{height}} px · kepubify automático",
-    "dropbox": "Dropbox",
-    "connected": "Conectado",
-    "disconnected": "No conectado",
-    "connect": "Conectar",
-    "disconnect": "Desconectar",
-    "folder": "Carpeta",
-    "toCloudDefault": "Guardar en Dropbox por defecto",
     "notifications": "Notificaciones",
     "notificationsDenied": "El navegador bloquea las notificaciones de Inkomi: actívalas en los permisos del sitio",
     "language": "Idioma",
@@ -221,8 +213,7 @@
     "accountHint": "Acceso con {{providers}}",
     "providers": {
       "email": "email",
-      "google": "Google",
-      "dropbox": "Dropbox"
+      "google": "Google"
     },
     "browserNotifications": "Notificaciones del navegador",
     "notificationsUnsupported": "Este navegador no admite notificaciones",
@@ -233,9 +224,16 @@
       "dark": "Oscuro"
     },
     "preferences": "Preferencias",
-    "connectedAs": "Conectado · {{email}}",
-    "change": "Cambiar",
-    "folderPlaceholder": "/Apps/Inkomi"
+    "kobo": {
+      "title": "Kobo",
+      "hint": "Abre este enlace en el navegador del Kobo para descargar los libros terminados en las últimas 24 h. No hace falta iniciar sesión.",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "rotate": "Generar otro enlace",
+      "rotateTitle": "¿Generar otro enlace?",
+      "rotateBody": "El enlace actual dejará de funcionar. Úsalo si lo has compartido sin querer.",
+      "rotated": "Enlace nuevo generado"
+    }
   },
   "languages": {
     "es": "Español",
@@ -248,14 +246,11 @@
     "invalidEmail": "El email no es válido",
     "weakPassword": "La contraseña tiene que tener entre 8 y 128 caracteres",
     "invalidDeviceId": "Identificador de dispositivo no válido",
-    "invalidDropboxFolder": "La carpeta de Dropbox no es válida",
     "emailTaken": "Ya existe una cuenta con ese email",
     "invalidCredentials": "Email o contraseña incorrectos",
     "sessionExpired": "La sesión ha caducado, vuelve a entrar",
     "invalidExternalToken": "No se ha podido verificar la cuenta externa",
     "userNotFound": "El usuario no existe",
-    "dropboxNotLinked": "Dropbox no está vinculado",
-    "dropboxAccountTaken": "Esa cuenta de Dropbox ya está vinculada a otro usuario",
     "invalidFcmToken": "No se han podido activar las notificaciones",
     "emptyQuery": "Escribe algo para buscar",
     "noMirror": "La biblioteca no está disponible ahora mismo, prueba más tarde",
@@ -268,7 +263,8 @@
     "noRelease": "No hay ninguna versión publicada",
     "releaseUnavailable": "No se pueden comprobar las actualizaciones ahora mismo",
     "insufficientStorage": "Ahora mismo no hay espacio en el servidor. Inténtalo más tarde",
-    "sourceNotCancellable": "Este envío ya ha terminado"
+    "sourceNotCancellable": "Este envío ya ha terminado",
+    "expired": "El archivo ya no está disponible: solo se guarda 24 h"
   },
   "nav": {
     "list": "Lista",
@@ -276,10 +272,6 @@
     "search": "Buscar libros",
     "settings": "Ajustes",
     "menu": "Navegación"
-  },
-  "shell": {
-    "dropboxConnected": "Dropbox conectado",
-    "dropboxDisconnected": "Dropbox no conectado"
   },
   "list": {
     "title": "Lista",
@@ -314,9 +306,5 @@
   "notifications": {
     "sentTitle": "Enviado",
     "sentBody": "{{title}} se ha enviado"
-  },
-  "oauth": {
-    "connecting": "Conectando con Dropbox…",
-    "failed": "No se ha podido conectar con Dropbox"
   }
 }

@@ -24,7 +24,7 @@ interface UploadState {
   files: UploadFile[];
   /** i18n key of a request error. */
   error?: string;
-  send(toCloud: boolean): Promise<void>;
+  send(): Promise<void>;
   cancel(): void;
   close(): void;
 }
@@ -47,7 +47,7 @@ export const useUpload = create<UploadState>()(
       phase: 'idle',
       files: [],
 
-      send: async (toCloud) => {
+      send: async () => {
         if (current) return;
         const { items, groups, rootOrder } = useList.getState();
         const { ereaderKey, defaultManga } = useSettings.getState();
@@ -74,7 +74,7 @@ export const useUpload = create<UploadState>()(
           window.addEventListener('beforeunload', keepOpen);
           const confirmed = await run.run(
             { items, groups, rootOrder },
-            { ereaderKey, toCloud, defaultManga }
+            { ereaderKey, defaultManga }
           );
           // Sent items leave the list; failed ones stay to be sent again.
           useList.getState().remove(confirmed);

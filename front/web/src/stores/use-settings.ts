@@ -10,14 +10,11 @@ export type Theme = 'system' | 'light' | 'dark';
 
 interface SettingsState {
   ereaderKey: string;
-  /** Initial value of the Dropbox switch in the list. */
-  toCloudDefault: boolean;
   language?: SupportedLanguage;
   theme: Theme;
   defaultManga: MangaConfig;
   notifications: boolean;
   setEReader(key: string): void;
-  setToCloudDefault(value: boolean): void;
   setLanguage(language: SupportedLanguage): Promise<void>;
   setTheme(theme: Theme): void;
   setDefaultManga(config: MangaConfig): void;
@@ -34,12 +31,10 @@ export const useSettings = create<SettingsState>()(
   persist(
     immer((set) => ({
       ereaderKey: defaultEReaderKey,
-      toCloudDefault: false,
       theme: 'system',
       defaultManga: defaultMangaConfig,
       notifications: false,
       setEReader: (key) => set({ ereaderKey: key }),
-      setToCloudDefault: (value) => set({ toCloudDefault: value }),
       setLanguage: async (language) => {
         await i18n.changeLanguage(language);
         set({ language });

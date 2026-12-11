@@ -19,7 +19,6 @@ export interface ListSnapshot {
 
 export interface SendOptions {
   ereaderKey: string;
-  toCloud: boolean;
   defaultManga: MangaConfig;
 }
 
@@ -66,12 +65,7 @@ class ConfigKeys {
   }
 }
 
-function itemSource(
-  item: ListItem,
-  configKey: string | undefined,
-  opts: SendOptions,
-  rtl: boolean
-): NoItemsSourceDTO {
+function itemSource(item: ListItem, configKey: string | undefined, rtl: boolean): NoItemsSourceDTO {
   const direction = rtl ? 'rtl' : 'ltr';
   if (item.kind === 'library') {
     return {
@@ -80,7 +74,6 @@ function itemSource(
       filename: item.md5,
       config_hash: configKey,
       reading_direction: direction,
-      to_cloud: opts.toCloud,
     };
   }
   return {
@@ -90,7 +83,6 @@ function itemSource(
     filename: item.name,
     config_hash: configKey,
     reading_direction: direction,
-    to_cloud: opts.toCloud,
   };
 }
 
@@ -112,13 +104,11 @@ export function buildPlan(list: ListSnapshot, opts: SendOptions): Plan {
         filename: group.title,
         config_hash: groupHasManga ? configs.keyOf(groupConfig) : undefined,
         reading_direction: group.rtl ? 'rtl' : 'ltr',
-        to_cloud: opts.toCloud,
         should_join: group.join,
         items: items.map((item) =>
           itemSource(
             item,
             isManga(item.ext) && item.config ? configs.keyOf(item.config) : undefined,
-            opts,
             group.rtl
           )
         ),
@@ -132,7 +122,7 @@ export function buildPlan(list: ListSnapshot, opts: SendOptions): Plan {
     const configKey = isManga(item.ext)
       ? configs.keyOf(item.config ?? opts.defaultManga)
       : undefined;
-    sources.push({ ...itemSource(item, configKey, opts, item.rtl), should_join: false, items: [] });
+    sources.push({ ...itemSource(item, configKey, item.rtl), should_join: false, items: [] });
     listIds.push({ rootListId: item.id, itemIds: [] });
   }
 
@@ -152,7 +142,6 @@ function localRow(
     id: dto.id!,
     title: dto.title,
     filename: dto.filename,
-    toCloud: dto.to_cloud,
     status: 'pending_upload',
     errorMsg: null,
     size: dto.size ?? null,

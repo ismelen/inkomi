@@ -38,7 +38,6 @@ function userFor(email) {
     emailVerified: true,
     hasPassword: true,
     providers: [],
-    dropbox: { linked: false, folder: '/Apps/Inkomi' },
   };
   users.set(user.id, user);
   seedHistory(user.id);
@@ -64,7 +63,6 @@ function row(userId, fields) {
     title: '',
     filename: '',
     kepubify: false,
-    toCloud: false,
     isRtl: false,
     join: false,
     status: 'pending_upload',
@@ -294,11 +292,9 @@ route('POST', /^\/auth\/(login|register)$/, async (req, res, [, kind]) => {
   json(res, 200, issueTokens(userFor(email.toLowerCase()).id));
 });
 
-route('POST', /^\/auth\/(google|dropbox)$/, async (req, res, [, provider]) => {
-  const user = userFor(`${provider}@inkomi.dev`);
-  if (!user.providers.includes(provider)) user.providers.push(provider);
-  if (provider === 'dropbox')
-    user.dropbox = { linked: true, email: 'usuario@dropbox.com', folder: user.dropbox.folder };
+route('POST', /^\/auth\/google$/, async (req, res) => {
+  const user = userFor('google@inkomi.dev');
+  if (!user.providers.includes('google')) user.providers.push('google');
   json(res, 200, issueTokens(user.id));
 });
 
@@ -322,27 +318,24 @@ route('GET', /^\/users\/me$/, (req, res) => {
   json(res, 200, user);
 });
 
-route('PUT', /^\/users\/me\/dropbox$/, async (req, res) => {
+// Kobo page link: a fake code per user, bumped by rotate.
+const koboVersions = new Map();
+const koboLink = (req, user) => {
+  const code = `mock${user.id}v${koboVersions.get(user.id) ?? 1}`;
+  return { code, url: `${origin}/k/${code}` };
+};
+
+route('GET', /^\/uploads\/kobo-link$/, (req, res) => {
   const user = authUser(req, res);
   if (!user) return;
-  user.dropbox = { ...user.dropbox, linked: true, email: 'usuario@dropbox.com' };
-  res.writeHead(204).end();
+  json(res, 200, koboLink(req, user));
 });
 
-route('DELETE', /^\/users\/me\/dropbox$/, (req, res) => {
+route('POST', /^\/uploads\/kobo-link\/rotate$/, (req, res) => {
   const user = authUser(req, res);
   if (!user) return;
-  user.dropbox = { linked: false, folder: user.dropbox.folder };
-  res.writeHead(204).end();
-});
-
-route('PUT', /^\/users\/me\/dropbox\/folder$/, async (req, res) => {
-  const user = authUser(req, res);
-  if (!user) return;
-  const { folder = '' } = await readJson(req);
-  if (!folder.startsWith('/')) return fail(res, 400, 'invalid dropbox folder');
-  user.dropbox.folder = folder;
-  json(res, 200, { folder });
+  koboVersions.set(user.id, (koboVersions.get(user.id) ?? 1) + 1);
+  json(res, 200, koboLink(req, user));
 });
 
 route('PUT', /^\/users\/me\/fcm-token$/, (req, res) => {
@@ -374,7 +367,6 @@ route('POST', /^\/uploads\/request$/, async (req, res) => {
       title: s.title,
       filename: s.filename,
       kepubify,
-      toCloud: s.to_cloud,
       isRtl: s.reading_direction === 'rtl',
       size: s.size ?? null,
       isFile: s.type !== 'folder',

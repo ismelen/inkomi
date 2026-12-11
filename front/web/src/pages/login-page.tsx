@@ -7,12 +7,11 @@ import { Brand, Sidebar } from '../components/layout/nav';
 import { Button } from '../components/ui/button';
 import { TextInput } from '../components/ui/field';
 import { Segmented } from '../components/ui/segmented';
-import { startDropboxAuth } from '../services/dropbox-oauth';
 import { googleAvailable, renderGoogleButton } from '../services/google-signin';
 import { useSession } from '../stores/use-session';
 
 type Mode = 'signIn' | 'register';
-type Pending = 'password' | 'google' | 'dropbox' | null;
+type Pending = 'password' | 'google' | null;
 
 const minPassword = 8;
 
@@ -63,15 +62,6 @@ function GoogleLogo() {
   );
 }
 
-/** Dropbox's mark (simple-icons), in its brand blue. */
-function DropboxLogo() {
-  return (
-    <svg viewBox="0 0 24 24" width={20} height={20} aria-hidden className="shrink-0 fill-dropbox">
-      <path d="M6 1.807L0 5.629l6 3.822 6.001-3.822L6 1.807zM18 1.807l-6 3.822 6 3.822 6-3.822-6-3.822zM0 13.274l6 3.822 6.001-3.822L6 9.452l-6 3.822zM18 9.452l-6 3.822 6 3.822 6-3.822-6-3.822zM6 18.371l6.001 3.822 6-3.822-6-3.822L6 18.371z" />
-    </svg>
-  );
-}
-
 export function LoginPage({ error: initialError }: { error?: string }) {
   const { t } = useTranslation();
   const signIn = useSession((s) => s.signIn);
@@ -107,15 +97,6 @@ export function LoginPage({ error: initialError }: { error?: string }) {
 
   const google = (idToken: string) =>
     void run('google', (deviceId) => authApi.google({ idToken, deviceId }));
-
-  // Signing in with Dropbox also links it as the upload folder. The page leaves for Dropbox.
-  const dropbox = () => {
-    setPending('dropbox');
-    startDropboxAuth('login').catch((err) => {
-      setError(errorKey(err));
-      setPending(null);
-    });
-  };
 
   const canSubmit =
     email.includes('@') &&
@@ -203,16 +184,6 @@ export function LoginPage({ error: initialError }: { error?: string }) {
                 {t('auth.google')}
               </Button>
             )}
-            <Button
-              variant="secondary"
-              size="lg"
-              loading={pending === 'dropbox'}
-              disabled={pending !== null}
-              onClick={dropbox}
-            >
-              <DropboxLogo />
-              {t('auth.dropbox')}
-            </Button>
           </div>
         </div>
       </main>

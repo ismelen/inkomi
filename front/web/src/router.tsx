@@ -3,10 +3,8 @@ import { AppLayout } from './components/layout/app-layout';
 import { ActivityPage } from './pages/activity-page';
 import { ListPage } from './pages/list-page';
 import { LoginPage } from './pages/login-page';
-import { OAuthDropboxPage } from './pages/oauth-dropbox-page';
 import { SearchPage } from './pages/search-page';
 import { SettingsPage } from './pages/settings-page';
-import { dropboxCallbackPath } from './services/dropbox-oauth';
 import { useSession } from './stores/use-session';
 
 /** Signed out, every path shows the login; signed in, the shell with its sections. */
@@ -16,7 +14,6 @@ function SessionGate() {
 }
 
 export const router = createBrowserRouter([
-  { path: dropboxCallbackPath, element: <OAuthDropboxPage /> },
   {
     path: '/',
     element: <SessionGate />,

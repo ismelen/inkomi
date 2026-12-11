@@ -21,7 +21,6 @@
   --c-selected: #e1e0ff; /* primary-fixed */
   --c-on-selected: #2f2ebe; /* on-primary-fixed-variant */
   --c-thumb: #ffffff;
-  --c-dropbox: #0061ff; /* brand */
   --c-success: #059669;
   --c-info: #0284c7;
   --c-warning: #b55d00; /* tertiary-container */
@@ -56,7 +55,6 @@
     --c-selected: #2b2a6e;
     --c-on-selected: #e1e0ff;
     --c-thumb: #e2dfff;
-    --c-dropbox: #3d8bff;
     --c-success: #34d399;
     --c-info: #38bdf8;
     --c-warning: #ffb783;
@@ -91,7 +89,6 @@
   --c-selected: #2b2a6e;
   --c-on-selected: #e1e0ff;
   --c-thumb: #e2dfff;
-  --c-dropbox: #3d8bff;
   --c-success: #34d399;
   --c-info: #38bdf8;
   --c-warning: #ffb783;
@@ -128,7 +125,6 @@
   --color-selected: var(--c-selected);
   --color-on-selected: var(--c-on-selected);
   --color-thumb: var(--c-thumb);
-  --color-dropbox: var(--c-dropbox);
   --color-success: var(--c-success);
   --color-info: var(--c-info);
   --color-warning: var(--c-warning);

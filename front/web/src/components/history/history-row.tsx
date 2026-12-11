@@ -4,6 +4,7 @@ import {
   downloadablesOf,
   isCancelled,
   isDownloadable,
+  isExpired,
   isFolder,
   treeError,
   treeFinishedAt,
@@ -29,6 +30,8 @@ export function HistoryRow({ tree, busyId, onDownload }: Props) {
   const files = downloadablesOf(tree);
   const multiple = isFolder(tree);
   const single = !multiple && isDownloadable(tree.root) ? tree.root : null;
+  // The results are kept 24 h after they finish; past that only the record stays.
+  const expired = files.length > 0 && files.every((f) => isExpired(f));
   const summary = [
     tree.root.join && multiple
       ? t('history.joined')
@@ -54,7 +57,10 @@ export function HistoryRow({ tree, busyId, onDownload }: Props) {
         {cancelled && (
           <span className="text-sm font-medium text-muted">{t('history.cancelled')}</span>
         )}
-        {!cancelled && error === null && (
+        {!cancelled && error === null && expired && (
+          <span className="text-sm font-medium text-muted">{t('history.expired')}</span>
+        )}
+        {!cancelled && error === null && !expired && (
           <span className="flex items-center gap-1.5 text-sm font-medium text-success">
             <span className="size-1.5 rounded-full bg-success" />
             {t('history.sent')}
@@ -68,7 +74,7 @@ export function HistoryRow({ tree, busyId, onDownload }: Props) {
             onClick={() => onDownload(single.id)}
           />
         )}
-        {multiple && files.length > 0 && (
+        {multiple && files.length > 0 && !expired && (
           <IconButton
             icon={open ? 'expand_less' : 'expand_more'}
             label={t('history.results')}

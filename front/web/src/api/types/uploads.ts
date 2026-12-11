@@ -26,7 +26,6 @@ export interface NoItemsSourceDTO {
   /** Key of UploadRequestDTO.config. */
   config_hash?: string;
   reading_direction: ReadingDirection;
-  to_cloud: boolean;
   /** Set by the server. */
   id?: string;
   /** Presigned PUT url, only for type "file". */
@@ -50,7 +49,6 @@ export interface SourceRow {
   title: string;
   filename: string;
   kepubify: boolean;
-  toCloud: boolean;
   isRtl: boolean;
   join: boolean;
   status: SourceStatus;
@@ -79,6 +77,12 @@ export interface UploadListQuery {
   limit?: number;
   cursor?: string;
   updatedSince?: string;
+}
+
+/** GET /uploads/kobo-link: the public page the Kobo browser opens to download the results. */
+export interface KoboLinkResponse {
+  code: string;
+  url: string;
 }
 
 export interface DownloadResponse {

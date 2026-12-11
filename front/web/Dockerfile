@@ -7,7 +7,6 @@ RUN npm ci
 COPY . .
 # Public values baked into the bundle (empty backend url: same origin as the page).
 ARG VITE_BACKEND_URL=
-ARG VITE_DROPBOX_API_KEY=
 ARG VITE_GOOGLE_WEB_CLIENT_ID=
 RUN npm run build
 

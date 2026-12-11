@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { appVersion } from '../config';
 import { PageHeader } from '../components/layout/page-header';
@@ -6,10 +6,10 @@ import { defaultOptionsId, OptionsPanel } from '../components/options/options-pa
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { cx } from '../components/ui/cx';
-import { Select, TextInput } from '../components/ui/field';
+import { Select } from '../components/ui/field';
 import { Modal } from '../components/ui/modal';
-import { Spinner } from '../components/ui/spinner';
 import { Switch } from '../components/ui/switch';
+import { KoboCard } from '../components/settings/kobo-card';
 import { supportedLanguages, SupportedLanguage } from '../i18n/i18n';
 import { ereaders, findEReader } from '../models/ereaders';
 import { notificationsSupported, requestNotifications } from '../services/notifications';
@@ -30,16 +30,11 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 export function SettingsPage() {
   const { t, i18n } = useTranslation();
   const signOut = useSession((s) => s.signOut);
-  const { profile, loading, load, linkDropbox, unlinkDropbox, setDropboxFolder } = useProfile();
+  const { profile, loading } = useProfile();
   const settings = useSettings();
   const ereader = findEReader(settings.ereaderKey);
-  const [folder, setFolder] = useState(profile?.dropbox.folder ?? '');
   const [busy, setBusy] = useState<string | null>(null);
   const [mangaOpen, setMangaOpen] = useState(false);
-
-  useEffect(() => {
-    setFolder(profile?.dropbox.folder ?? '');
-  }, [profile?.dropbox.folder]);
 
   const attempt = async (key: string, action: () => Promise<unknown>) => {
     setBusy(key);
@@ -50,20 +45,6 @@ export function SettingsPage() {
     } finally {
       setBusy(null);
     }
-  };
-
-  const saveFolder = () => {
-    const next = folder.trim();
-    if (!profile || next === profile.dropbox.folder) return;
-    void attempt('folder', async () => {
-      try {
-        await setDropboxFolder(next);
-        useToast.getState().show(t('history.saved'));
-      } catch (err) {
-        setFolder(profile.dropbox.folder);
-        throw err;
-      }
-    });
   };
 
   const toggleNotifications = async (value: boolean) => {
@@ -81,7 +62,6 @@ export function SettingsPage() {
     profile?.hasPassword ? t('settings.providers.email') : null,
     ...(profile?.providers ?? []).map((p) => t(`settings.providers.${p}`)),
   ].filter(Boolean);
-  const dropbox = profile?.dropbox;
 
   return (
     <>
@@ -127,89 +107,7 @@ export function SettingsPage() {
               </p>
             </Card>
 
-            <Card title={t('settings.dropbox')}>
-              {!profile ? (
-                loading ? (
-                  <Spinner />
-                ) : (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void attempt('profile', load)}
-                  >
-                    {t('common.retry')}
-                  </Button>
-                )
-              ) : dropbox?.linked ? (
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-4">
-                    <p className="flex min-w-0 flex-1 items-center gap-2 text-base">
-                      <span className="size-2 shrink-0 rounded-full bg-success" />
-                      <span className="truncate">
-                        {dropbox.email
-                          ? t('settings.connectedAs', { email: dropbox.email })
-                          : t('settings.connected')}
-                      </span>
-                    </p>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      loading={busy === 'unlink'}
-                      onClick={() => void attempt('unlink', unlinkDropbox)}
-                    >
-                      {t('settings.disconnect')}
-                    </Button>
-                  </div>
-                  <form
-                    className="flex items-end gap-3"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      saveFolder();
-                    }}
-                  >
-                    <TextInput
-                      label={t('settings.folder')}
-                      className="flex-1"
-                      value={folder}
-                      placeholder={t('settings.folderPlaceholder')}
-                      spellCheck={false}
-                      autoComplete="off"
-                      onChange={(e) => setFolder(e.target.value)}
-                      right={busy === 'folder' ? <Spinner /> : undefined}
-                    />
-                    <Button
-                      type="submit"
-                      variant="secondary"
-                      disabled={folder.trim() === dropbox.folder || busy === 'folder'}
-                    >
-                      {t('settings.change')}
-                    </Button>
-                  </form>
-                  <Row label={t('settings.toCloudDefault')}>
-                    <Switch
-                      label={t('settings.toCloudDefault')}
-                      checked={settings.toCloudDefault}
-                      onChange={settings.setToCloudDefault}
-                    />
-                  </Row>
-                </div>
-              ) : (
-                <div className="flex items-center gap-4">
-                  <p className="flex flex-1 items-center gap-2 text-base text-muted">
-                    <span className="size-2 rounded-full bg-line" />
-                    {t('settings.disconnected')}
-                  </p>
-                  <Button
-                    size="sm"
-                    icon="cloud"
-                    loading={busy === 'link'}
-                    onClick={() => void attempt('link', linkDropbox)}
-                  >
-                    {t('settings.connect')}
-                  </Button>
-                </div>
-              )}
-            </Card>
+            <KoboCard />
           </div>
 
           <div className="flex flex-col gap-4">

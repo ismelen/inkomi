@@ -28,15 +28,12 @@ import { cx } from '../components/ui/cx';
 import { Icon } from '../components/ui/icon';
 import { IconButton } from '../components/ui/icon-button';
 import { Modal } from '../components/ui/modal';
-import { Switch } from '../components/ui/switch';
 import { desktopQuery, phoneQuery, useMediaQuery } from '../hooks/use-media-query';
 import { Group } from '../models/group';
 import { ListItem } from '../models/list-item';
 import { readDrop } from '../services/file-picker';
 import { useActivity } from '../stores/use-activity';
 import { useList } from '../stores/use-list';
-import { useProfile } from '../stores/use-profile';
-import { useSettings } from '../stores/use-settings';
 import { showError, useToast } from '../stores/use-toast';
 import { useUpload } from '../stores/use-upload';
 
@@ -123,20 +120,15 @@ export function ListPage() {
   const phone = useMediaQuery(phoneQuery);
   const { items, groups, rootOrder, selecting, selection } = useList();
   const queueCount = useActivity((s) => s.queue.length);
-  const toCloudDefault = useSettings((s) => s.toCloudDefault);
-  const dropboxLinked = useProfile((s) => s.profile?.dropbox.linked ?? false);
   const sendUpload = useUpload((s) => s.send);
   const sending = useUpload((s) => s.phase === 'requesting' || s.phase === 'uploading');
 
-  const [toCloud, setToCloud] = useState(toCloudDefault);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [moveOpen, setMoveOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [filesOver, setFilesOver] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [drop, setDrop] = useState<Drop | null>(null);
-
-  useEffect(() => setToCloud(toCloudDefault), [toCloudDefault]);
 
   // The focused element may leave the list (removed, sent).
   useEffect(() => {
@@ -227,12 +219,6 @@ export function ListPage() {
     } catch (err) {
       showError(err);
     }
-  };
-
-  const toggleCloud = (value: boolean) => {
-    if (!value || dropboxLinked) return setToCloud(value);
-    // Linking leaves the page for Dropbox; it comes back to the list.
-    useProfile.getState().linkDropbox().catch(showError);
   };
 
   const dragged = draggingId ? (items[draggingId]?.title ?? groups[draggingId]?.title) : null;
@@ -331,15 +317,11 @@ export function ListPage() {
       )}
 
       <PageHeader title={t('list.title')} className="max-md:hidden">
-        <label className="flex items-center gap-2 text-sm font-medium text-muted">
-          {t('home.dropbox')}
-          <Switch label={t('home.dropbox')} checked={toCloud} onChange={toggleCloud} />
-        </label>
         <Button
           size="lg"
           className="min-w-[110px] lg:min-w-[140px]"
           disabled={itemCount === 0 || sending}
-          onClick={() => void sendUpload(toCloud)}
+          onClick={() => void sendUpload()}
         >
           {itemCount > 0 ? t('list.sendCount', { count: itemCount }) : t('list.send')}
         </Button>
@@ -461,7 +443,7 @@ export function ListPage() {
         )}
       </div>
 
-      {/* Phones: the app's bottom bar (Dropbox + send, or delete + move while selecting). */}
+      {/* Phones: the app's bottom bar (send, or delete + move while selecting). */}
       <div
         className="flex shrink-0 items-center gap-3 bg-card px-4 pt-3 shadow-bar md:hidden"
         style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}
@@ -491,15 +473,11 @@ export function ListPage() {
           </>
         ) : (
           <>
-            <label className="flex items-center gap-2 text-base font-medium">
-              <Switch label={t('home.dropbox')} checked={toCloud} onChange={toggleCloud} />
-              {t('home.dropbox')}
-            </label>
             <Button
               size="lg"
               className="flex-1"
               disabled={itemCount === 0 || sending}
-              onClick={() => void sendUpload(toCloud)}
+              onClick={() => void sendUpload()}
             >
               {itemCount > 0 ? t('list.sendCount', { count: itemCount }) : t('list.send')}
             </Button>
