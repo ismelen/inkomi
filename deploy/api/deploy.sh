@@ -205,7 +205,7 @@ install_caddyfile() {
   fi
   log "Caddy for $API_DOMAIN"
   if ! caddy validate --adapter caddyfile --config "$rendered" >/dev/null 2>&1; then
-    warn "invalid Caddyfile: Caddy untouched"
+    warn "invalid Caddyfile (the post-quantum curves need Caddy >= 2.10): Caddy untouched"
     rm -f "$rendered"
     return 0
   fi

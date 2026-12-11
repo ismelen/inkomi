@@ -74,7 +74,8 @@ chmod 700 ~/inkomi && chmod 600 ~/inkomi/back/api/.env ~/inkomi/back/api/firebas
 ```
 
 - `deploy.sh` no despliega si faltan `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `TOKEN_ENCRYPTION_KEY`, `GOOGLE_CLIENT_IDS` o las `R2_*` (las usan la subida de samples y los tests e2e).
-- `TOKEN_ENCRYPTION_KEY`: no la cambies después, o los tokens de Dropbox guardados quedan ilegibles.
+- `JWT_PRIVATE_KEY` / `JWT_PUBLIC_KEY`: par ML-DSA-65 (firma post-cuántica de los access tokens). Se generan con `cd back/api && go run ./cmd/genjwtkeys`, que imprime las dos líneas para el `.env`. Al cambiarlas, los access tokens vigentes dejan de valer y los clientes los renuevan solos con su refresh token.
+- `TOKEN_ENCRYPTION_KEY`: de ella salen la clave de los enlaces del Kobo y la firma de `/files`. Si la cambias, los enlaces del Kobo ya repartidos dejan de funcionar.
 - Si cambias el `.env` sin desplegar código: `cd ~/inkomi/back/api && docker compose up -d api`.
 
 ## 5. Caddy
@@ -83,11 +84,16 @@ chmod 700 ~/inkomi && chmod 600 ~/inkomi/back/api/.env ~/inkomi/back/api/firebas
 
 ```caddyfile
 inkomi.tudominio.com {
-    @api path /auth/* /users/* /books/* /uploads /uploads/* /ws /ws/* /preview /preview/* /app/* /files/* /wishlist /wishlist/*
+    tls {
+        curves x25519mlkem768 x25519 secp256r1
+    }
+    @api path /auth/* /users/* /books/* /uploads /uploads/* /ws /ws/* /preview /preview/* /app/* /files/* /wishlist /wishlist/* /k/*
     reverse_proxy @api inkomi-api:3000
     reverse_proxy inkomi-web:8080
 }
 ```
+
+`tls { curves … }` pone primero el intercambio de claves híbrido post-cuántico (X25519MLKEM768, Caddy ≥ 2.10) y mantiene las curvas clásicas para navegadores antiguos (el del Kobo). `/k/*` es la página pública de descargas para el Kobo.
 
 El compose une `api` y `web` a `caddy_net` con los alias `inkomi-api` e `inkomi-web`. Copia ese Caddyfile a `utils/server-config/roles/caddy/files/Caddyfile` o el siguiente Ansible lo sobrescribe.
 
@@ -116,10 +122,10 @@ Secrets del repositorio (o del environment `production`, al que puedes poner apr
 
 *Actions → Deploy web (image)* (`.github/workflows/deploy-web.yml`) construye la imagen nginx y la publica como `inkomi-web:<sha>` y `inkomi-web:latest`. El stack usa `latest` y la recoge en el siguiente *Deploy api*, así que publícala al menos una vez antes del primero.
 
-Variables del repositorio (públicas, van dentro del bundle): `DROPBOX_APP_KEY` y `GOOGLE_WEB_CLIENT_ID`. Además, una vez:
+Variable del repositorio (pública, va dentro del bundle): `GOOGLE_WEB_CLIENT_ID`. Además, una vez:
 
 - **R2** (solo con `STORAGE=r2`): el navegador sube con `PUT` a las URLs prefirmadas. Política CORS del bucket: `AllowedOrigins: ["https://<dominio>"]`, `AllowedMethods: ["PUT"]`, `AllowedHeaders: ["content-type"]`.
-- **Dropbox** (app console → OAuth 2 → Redirect URIs): `https://<dominio>/oauth/dropbox`.
+- **R2, caducidad:** los resultados duran 24 h. Al arrancar con `STORAGE=r2`, la api aplica al bucket una regla de ciclo de vida (borrar a 1 día los objetos cuyo nombre empieza por `0`–`f`, es decir, los de los envíos; los samples de la preview no). Si el token de R2 no puede cambiar la configuración del bucket, la api lo avisa en el log y hay que crear la regla a mano en el panel de Cloudflare (R2 → bucket → Settings → Object lifecycle rules).
 - **Google** (client id web, el mismo de `GOOGLE_CLIENT_IDS`): añadir `https://<dominio>` a *Authorized JavaScript origins*.
 
 ## 7. Comprobaciones tras el primer despliegue
@@ -138,12 +144,12 @@ Si un despliegue falla en los tests e2e, producción no se toca. Los logs del sa
 
 `setup-oracle.sh` instala `/usr/local/bin/inkomi-backup` (cron diario a las 3:30): `sqlite3 .backup` de `users.db` y `transactions.db` en `/var/backups/inkomi/<fecha>`, 14 días. Están en el mismo disco: para sobrevivir a su pérdida, súbelas fuera (R2) o haz snapshots del volumen.
 
-## 9. Archivos en el disco del servidor
+## 9. Archivos en el disco del servidor (solo desarrollo)
 
-La api guarda los archivos en `~/inkomi/back/api/data/files` (`STORAGE=local`) en lugar de R2. La app y la web suben y bajan por `https://<dominio>/files/...` con URLs firmadas; el Caddyfile ya enruta `/files/*` a la api. Variables del `.env` (ver `back/api/.env.example`): `PUBLIC_URL` (obligatoria), `FILES_RETENTION`, `DISK_RESERVE_MB`, `STORAGE_EPUB_RATIO` y `LIBRARY_ESTIMATE_MB`.
+En producción va `STORAGE=r2`: todos los resultados acaban en R2 y caducan a las 24 h (§6). Con `STORAGE=local`, la api guarda los archivos en `~/inkomi/back/api/data/files` (`STORAGE=local`) en lugar de R2. La app y la web suben y bajan por `https://<dominio>/files/...` con URLs firmadas; el Caddyfile ya enruta `/files/*` a la api. Variables del `.env` (ver `back/api/.env.example`): `PUBLIC_URL` (obligatoria), `FILES_RETENTION`, `DISK_RESERVE_MB`, `STORAGE_EPUB_RATIO` y `LIBRARY_ESTIMATE_MB`.
 
 - Cada envío reserva el máximo de disco que va a ocupar a la vez. Si no cabe (descontando `DISK_RESERVE_MB`), el servidor responde 507 y la app dice que se intente más tarde.
-- Lo que nadie toca en `FILES_RETENTION` (7 días) se borra: resultados ya enviados y subidas abandonadas.
+- Lo que nadie toca en `FILES_RETENTION` (24 h) se borra: resultados ya enviados y subidas abandonadas.
 - Con 6 GB libres en el volumen de arranque cabe poco más que una carpeta grande. Para más, crea un volumen de bloque en OCI (la capa gratuita llega a 200 GB en total), móntalo y apunta `data/` a él:
   ```bash
   sudo mkfs.ext4 /dev/oracleoci/oraclevdb

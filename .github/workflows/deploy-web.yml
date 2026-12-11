@@ -6,7 +6,7 @@ name: Deploy web (image)
 #   1. typecheck, prettier and build
 #   2. multi-arch nginx image pushed to ghcr.io (<sha> and latest)
 #
-# Variables (public, baked into the bundle): DROPBOX_APP_KEY, GOOGLE_WEB_CLIENT_ID.
+# Variables (public, baked into the bundle): GOOGLE_WEB_CLIENT_ID.
 
 on:
   workflow_dispatch:
@@ -60,7 +60,6 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           build-args: |
-            VITE_DROPBOX_API_KEY=${{ vars.DROPBOX_APP_KEY }}
             VITE_GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
           # latest is the one the api stack (back/api/docker-compose.yml) runs
           tags: |
