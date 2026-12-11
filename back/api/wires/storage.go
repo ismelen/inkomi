@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"log"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -16,7 +17,7 @@ import (
 )
 
 // Storage picks where the files live: the server's disk (served on /files with signed urls,
-// swept after FILES_RETENTION) or R2.
+// swept after FILES_RETENTION) or R2, whose job objects expire through a lifecycle rule.
 func Storage(d *Deps, router chi.Router) {
 	if config.Env.Storage == config.StorageR2 {
 		r2, err := cloud.NewCloudflareR2Storage(
@@ -29,8 +30,15 @@ func Storage(d *Deps, router chi.Router) {
 		if err != nil {
 			log.Fatal(err)
 		}
+		// the api enforces the 24h itself; R2 counts whole days, so 1 day is the closest rule
+		if err := r2.EnsureLifecycle(d.Ctx, 1); err != nil {
+			log.Printf("storage: r2 lifecycle not applied, set it on the bucket by hand: %v", err)
+		}
+		if id := config.Env.PreviewSamplesId; id != "" && strings.ContainsAny(id[:1], strings.Join(cloud.ExpiringPrefixes, "")) {
+			log.Printf("storage: PREVIEW_SAMPLES_ID %q starts like a job id, the lifecycle rule will delete the samples", config.Env.PreviewSamplesId)
+		}
 		d.Cloud = r2
-		log.Printf("storage: r2 bucket %s", config.Env.R2BucketName)
+		log.Printf("storage: r2 bucket %s, job objects expire after 1 day", config.Env.R2BucketName)
 		return
 	}
 

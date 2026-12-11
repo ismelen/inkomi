@@ -55,7 +55,7 @@ func Transactions(d *Deps, router chi.Router) func() {
 		}),
 		uploaddone.NewUploadDoneUC(sourceRepo, cloudStorage, eventQueue),
 		listuploads.NewListUploadsUC(sourceRepo),
-		getdownload.NewGetDownloadUC(sourceRepo, cloudStorage),
+		getdownload.NewGetDownloadUC(sourceRepo, cloudStorage, time.Now),
 		retryupload.NewRetryUploadUC(sourceRepo, cloudStorage),
 		canceltransaction.NewCancelTransactionUC(
 			db, sourceRepo, repositories.NewSQLiteStorageReservationRepository(db.DB),

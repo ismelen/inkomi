@@ -132,6 +132,8 @@ func (u *UploadsHandler) HandleDownload(w http.ResponseWriter, r *http.Request) 
 		return nil, requtil.NewError(http.StatusNotFound, err.Error())
 	case errors.Is(err, models.ErrSourceNotReady):
 		return nil, requtil.NewError(http.StatusConflict, err.Error())
+	case errors.Is(err, models.ErrSourceExpired):
+		return nil, requtil.NewError(http.StatusGone, err.Error())
 	case err != nil:
 		return nil, err
 	}

@@ -2,6 +2,7 @@ package getdownload
 
 import (
 	"context"
+	"time"
 
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/domain/models"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/domain/ports"
@@ -10,12 +11,14 @@ import (
 type GetDownloadUC struct {
 	sourceRepo   ports.ISourceRepository
 	cloudStorage ports.ICloudStorage
+	now          func() time.Time
 }
 
-func NewGetDownloadUC(sourceRepo ports.ISourceRepository, cloudStorage ports.ICloudStorage) *GetDownloadUC {
+func NewGetDownloadUC(sourceRepo ports.ISourceRepository, cloudStorage ports.ICloudStorage, now func() time.Time) *GetDownloadUC {
 	return &GetDownloadUC{
 		sourceRepo:   sourceRepo,
 		cloudStorage: cloudStorage,
+		now:          now,
 	}
 }
 
@@ -27,6 +30,10 @@ func (u *GetDownloadUC) Execute(ctx context.Context, userId int, sourceId string
 
 	if !src.IsDownloadable() {
 		return nil, models.ErrSourceNotReady
+	}
+
+	if src.IsExpired(u.now()) {
+		return nil, models.ErrSourceExpired
 	}
 
 	if !u.cloudStorage.Check(src.Id, src.Filename) {

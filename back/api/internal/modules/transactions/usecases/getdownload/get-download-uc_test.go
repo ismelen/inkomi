@@ -40,7 +40,7 @@ func TestGetDownloadUC_Execute_NotDownloadable_ReturnsError(t *testing.T) {
 			t.Parallel()
 
 			// Arrange
-			uc := getdownload.NewGetDownloadUC(tt.repo, &mocks.MockCloudStorage{CheckFn: func(id, filename string) bool { return true }})
+			uc := getdownload.NewGetDownloadUC(tt.repo, &mocks.MockCloudStorage{CheckFn: func(id, filename string) bool { return true }}, time.Now)
 
 			// Act
 			download, err := uc.Execute(context.Background(), 1, "s")
@@ -57,7 +57,7 @@ func TestGetDownloadUC_Execute_MissingInStorage_ReturnsFileNotAvailable(t *testi
 
 	// Arrange
 	repo := repoWith(&models.Source{Id: "s", Filename: "book.epub", IsFile: true, Status: models.SourceStatusSent})
-	uc := getdownload.NewGetDownloadUC(repo, &mocks.MockCloudStorage{})
+	uc := getdownload.NewGetDownloadUC(repo, &mocks.MockCloudStorage{}, time.Now)
 
 	// Act
 	download, err := uc.Execute(context.Background(), 1, "s")
@@ -82,7 +82,7 @@ func TestGetDownloadUC_Execute_Sent_ReturnsPresignedUrl(t *testing.T) {
 			return "https://r2/s/book.epub", expiresAt, nil
 		},
 	}
-	uc := getdownload.NewGetDownloadUC(repo, cloud)
+	uc := getdownload.NewGetDownloadUC(repo, cloud, time.Now)
 
 	// Act
 	download, err := uc.Execute(context.Background(), 1, "s")
@@ -94,4 +94,21 @@ func TestGetDownloadUC_Execute_Sent_ReturnsPresignedUrl(t *testing.T) {
 	assert.Equal(t, "book.epub", download.Filename)
 	assert.Equal(t, &size, download.Size)
 	assert.Equal(t, expiresAt, download.ExpiresAt)
+}
+
+func TestGetDownloadUC_Execute_PastTTL_ReturnsExpired(t *testing.T) {
+	t.Parallel()
+
+	// Arrange
+	completedAt := time.Date(2026, 10, 16, 10, 0, 0, 0, time.UTC)
+	repo := repoWith(&models.Source{Id: "s", Filename: "book.epub", IsFile: true, Status: models.SourceStatusSent, CompletedAt: &completedAt})
+	cloud := &mocks.MockCloudStorage{CheckFn: func(id, filename string) bool { return true }}
+	now := func() time.Time { return completedAt.Add(models.ResultTTL) }
+
+	// Act
+	download, err := getdownload.NewGetDownloadUC(repo, cloud, now).Execute(context.Background(), 1, "s")
+
+	// Assert
+	assert.ErrorIs(t, err, models.ErrSourceExpired)
+	assert.Nil(t, download)
 }

@@ -11,6 +11,7 @@ var (
 	ErrInsufficientStorage  = errors.New("insufficient storage")
 	ErrSourceNotCancellable = errors.New("source not cancellable")
 	ErrFileNotAvailable     = errors.New("file not available")
+	ErrSourceExpired        = errors.New("source expired")
 	ErrInvalidCursor        = errors.New("invalid cursor")
 	ErrInvalidLimit         = errors.New("invalid limit")
 )

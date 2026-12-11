@@ -82,6 +82,23 @@ func (s *Source) IsDownloadable() bool {
 	return s.IsFile && (s.Status == SourceStatusDone || s.Status == SourceStatusSent)
 }
 
+// ExpiresAt is when the final file of a finished source stops being downloadable, nil while
+// it isn't finished.
+func (s *Source) ExpiresAt() *time.Time {
+	if s.CompletedAt == nil || !s.IsFinished() {
+		return nil
+	}
+	expiresAt := s.CompletedAt.Add(ResultTTL)
+	return &expiresAt
+}
+
+// IsExpired reports whether the final file is past its time to live; storage removes it soon
+// after, so it must not be offered anymore.
+func (s *Source) IsExpired(now time.Time) bool {
+	expiresAt := s.ExpiresAt()
+	return expiresAt != nil && !now.Before(*expiresAt)
+}
+
 func (s *Source) IsEpub() bool {
 	return s.IsFile && strings.EqualFold(filepath.Ext(s.Filename), ".epub")
 }

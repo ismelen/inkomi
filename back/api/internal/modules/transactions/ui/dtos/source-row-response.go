@@ -24,6 +24,8 @@ type SourceRowResponse struct {
 	ParentId    *string             `json:"parentId"`
 	Position    int                 `json:"position"`
 	IsResult    bool                `json:"isResult"`
+	// ExpiresAt is when a finished file stops being downloadable.
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 }
 
 func NewSourceRowResponse(s *models.Source) SourceRowResponse {
@@ -44,5 +46,6 @@ func NewSourceRowResponse(s *models.Source) SourceRowResponse {
 		ParentId:    s.ParentId,
 		Position:    s.Position,
 		IsResult:    s.IsResult,
+		ExpiresAt:   s.ExpiresAt(),
 	}
 }

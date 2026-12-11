@@ -25,7 +25,7 @@ const (
 	defaultMemoryReserveMB  = 400
 
 	defaultStorage           = StorageLocal
-	defaultFilesRetention    = 7 * 24 * time.Hour
+	defaultFilesRetention    = 24 * time.Hour
 	defaultDiskReserveMB     = 1024
 	defaultStorageEpubRatio  = 1.2
 	defaultLibraryEstimateMB = 100
