@@ -3,6 +3,7 @@ package routes_test
 import (
 	"context"
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -33,17 +34,15 @@ import (
 
 type keyPair struct {
 	privateSeed string
-	publicKey   string
 }
 
 func newKeyPair(t *testing.T) keyPair {
 	t.Helper()
 
-	var seed [mldsa65.SeedSize]byte
-	_, err := rand.Read(seed[:])
+	seed := make([]byte, mldsa65.SeedSize)
+	_, err := rand.Read(seed)
 	require.NoError(t, err)
-	privateSeed, publicKey := httpauth.EncodeMLDSAKeys(seed)
-	return keyPair{privateSeed: privateSeed, publicKey: publicKey}
+	return keyPair{privateSeed: base64.StdEncoding.EncodeToString(seed)}
 }
 
 type server struct {
@@ -102,7 +101,7 @@ func newServer(t *testing.T) *server {
 		updatefcmtoken.NewUpdateFCMTokenUC(users),
 	)
 
-	authMiddleware, err := httpauth.NewAuthMiddleware(userKeys.publicKey)
+	authMiddleware, err := httpauth.NewAuthMiddleware(userKeys.privateSeed)
 	require.NoError(t, err)
 
 	api := chi.NewRouter()

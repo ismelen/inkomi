@@ -73,8 +73,8 @@ sudo install -d -o 10001 -g 10001 -m 700 ~deployer/inkomi/back/api/data
 chmod 700 ~/inkomi && chmod 600 ~/inkomi/back/api/.env ~/inkomi/back/api/firebase.json
 ```
 
-- `deploy.sh` no despliega si faltan `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `TOKEN_ENCRYPTION_KEY`, `GOOGLE_CLIENT_IDS` o las `R2_*` (las usan la subida de samples y los tests e2e).
-- `JWT_PRIVATE_KEY` / `JWT_PUBLIC_KEY`: par ML-DSA-65 (firma post-cuántica de los access tokens). Se generan con `cd back/api && go run ./cmd/genjwtkeys`, que imprime las dos líneas para el `.env`. Al cambiarlas, los access tokens vigentes dejan de valer y los clientes los renuevan solos con su refresh token.
+- `deploy.sh` no despliega si faltan `JWT_PRIVATE_KEY`, `TOKEN_ENCRYPTION_KEY`, `GOOGLE_CLIENT_IDS` o las `R2_*` (las usan la subida de samples y los tests e2e).
+- `JWT_PRIVATE_KEY`: semilla de la clave ML-DSA-65 (firma post-cuántica de los access tokens); la api calcula la pública a partir de ella. Se genera con `openssl rand -base64 32`. Al cambiarla, los access tokens vigentes dejan de valer y los clientes los renuevan solos con su refresh token.
 - `TOKEN_ENCRYPTION_KEY`: de ella salen la clave de los enlaces del Kobo y la firma de `/files`. Si la cambias, los enlaces del Kobo ya repartidos dejan de funcionar.
 - Si cambias el `.env` sin desplegar código: `cd ~/inkomi/back/api && docker compose up -d api`.
 

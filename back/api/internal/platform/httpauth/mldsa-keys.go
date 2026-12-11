@@ -23,21 +23,11 @@ func ParseMLDSAPrivateKey(seedBase64 string) (*mldsa65.PrivateKey, error) {
 	return privateKey, nil
 }
 
-// ParseMLDSAPublicKey reads a public key from the base64 of its packed form.
-func ParseMLDSAPublicKey(publicKeyBase64 string) (*mldsa65.PublicKey, error) {
-	raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(publicKeyBase64))
+// DeriveMLDSAPublicKey derives the public key of the private key whose seed ParseMLDSAPrivateKey reads.
+func DeriveMLDSAPublicKey(seedBase64 string) (*mldsa65.PublicKey, error) {
+	privateKey, err := ParseMLDSAPrivateKey(seedBase64)
 	if err != nil {
-		return nil, fmt.Errorf("decode ml-dsa-65 public key: %w", err)
+		return nil, err
 	}
-	var publicKey mldsa65.PublicKey
-	if err := publicKey.UnmarshalBinary(raw); err != nil {
-		return nil, fmt.Errorf("parse ml-dsa-65 public key: %w", err)
-	}
-	return &publicKey, nil
-}
-
-// EncodeMLDSAKeys returns the base64 forms ParseMLDSAPrivateKey and ParseMLDSAPublicKey read.
-func EncodeMLDSAKeys(seed [mldsa65.SeedSize]byte) (privateKey string, publicKey string) {
-	pk, _ := mldsa65.NewKeyFromSeed(&seed)
-	return base64.StdEncoding.EncodeToString(seed[:]), base64.StdEncoding.EncodeToString(pk.Bytes())
+	return privateKey.Public().(*mldsa65.PublicKey), nil
 }

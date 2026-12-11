@@ -106,7 +106,7 @@ check_host() {
   "${DOCKER[@]}" info >/dev/null || { echo "docker is not reachable (add the deploy user to the docker group)" >&2; exit 1; }
   [[ -f "$API_DIR/.env" ]] || { echo "$API_DIR/.env not found (see back/api/.env.example)" >&2; exit 1; }
   local var missing=()
-  for var in JWT_PRIVATE_KEY JWT_PUBLIC_KEY TOKEN_ENCRYPTION_KEY GOOGLE_CLIENT_IDS R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET_NAME; do
+  for var in JWT_PRIVATE_KEY TOKEN_ENCRYPTION_KEY GOOGLE_CLIENT_IDS R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET_NAME; do
     grep -Eq "^$var=.+" "$API_DIR/.env" || missing+=("$var")
   done
   [[ ${#missing[@]} -eq 0 ]] || { echo "empty in $API_DIR/.env: ${missing[*]}" >&2; exit 1; }
@@ -120,16 +120,14 @@ check_host() {
   mkdir -p "$API_DIR/data"
 }
 
-# The access tokens are signed with ML-DSA-65: the private key is the base64 of a 32 byte seed
-# (44 characters) and the public key the base64 of 1952 bytes (2604). An RSA PEM left from before
-# would keep the api from starting, so it's caught here.
+# The access tokens are signed with ML-DSA-65: the key is the base64 of a 32 byte seed (44
+# characters). An RSA PEM left from before would keep the api from starting, so it's caught here.
 check_jwt_keys() {
-  local private public
+  local private
   private=$(grep -E '^JWT_PRIVATE_KEY=' "$API_DIR/.env" | head -n1 | cut -d= -f2- | tr -d '"'"'"' \r')
-  public=$(grep -E '^JWT_PUBLIC_KEY=' "$API_DIR/.env" | head -n1 | cut -d= -f2- | tr -d '"'"'"' \r')
-  if [[ ${#private} -ne 44 || ${#public} -ne 2604 ]]; then
-    echo "JWT_PRIVATE_KEY / JWT_PUBLIC_KEY in $API_DIR/.env aren't an ML-DSA-65 pair (RSA keys aren't accepted anymore)." >&2
-    echo "Generate them with: cd back/api && go run ./cmd/genjwtkeys" >&2
+  if [[ ${#private} -ne 44 ]]; then
+    echo "JWT_PRIVATE_KEY in $API_DIR/.env isn't an ML-DSA-65 seed (RSA keys aren't accepted anymore)." >&2
+    echo "Generate it with: openssl rand -base64 32" >&2
     exit 1
   fi
 }

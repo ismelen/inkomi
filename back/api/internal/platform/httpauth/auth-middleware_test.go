@@ -3,6 +3,7 @@ package httpauth_test
 import (
 	"crypto/rand"
 	"crypto/rsa"
+	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -15,16 +16,17 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func newKeyPair(t *testing.T) (*mldsa65.PrivateKey, string) {
+// newKey returns a private key and the base64 of its seed.
+func newKey(t *testing.T) (*mldsa65.PrivateKey, string) {
 	t.Helper()
 
-	var seed [mldsa65.SeedSize]byte
-	_, err := rand.Read(seed[:])
+	seed := make([]byte, mldsa65.SeedSize)
+	_, err := rand.Read(seed)
 	require.NoError(t, err)
-	privateSeed, publicKey := httpauth.EncodeMLDSAKeys(seed)
-	key, err := httpauth.ParseMLDSAPrivateKey(privateSeed)
+	seedBase64 := base64.StdEncoding.EncodeToString(seed)
+	key, err := httpauth.ParseMLDSAPrivateKey(seedBase64)
 	require.NoError(t, err)
-	return key, publicKey
+	return key, seedBase64
 }
 
 func claims(expiresAt time.Time) httpauth.UserClaims {
@@ -94,8 +96,9 @@ func TestNewAuthMiddleware_InvalidKey_ReturnsError(t *testing.T) {
 func TestAuthMiddleware_Request_Authorization_Status(t *testing.T) {
 	t.Parallel()
 
-	key, publicKey := newKeyPair(t)
-	otherKey, _ := newKeyPair(t)
+	key, seed := newKey(t)
+	otherKey, _ := newKey(t)
+	publicKey := base64.StdEncoding.EncodeToString(key.Public().(*mldsa65.PublicKey).Bytes())
 
 	cases := []struct {
 		name     string
@@ -123,7 +126,7 @@ func TestAuthMiddleware_Request_Authorization_Status(t *testing.T) {
 			t.Parallel()
 
 			// Arrange
-			middleware, err := httpauth.NewAuthMiddleware(publicKey)
+			middleware, err := httpauth.NewAuthMiddleware(seed)
 			require.NoError(t, err)
 
 			var userId int

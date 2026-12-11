@@ -20,11 +20,12 @@ var (
 )
 
 // NewAuthMiddleware rejects requests without a valid ML-DSA-65 bearer token signed by the key of
-// publicKeyBase64 and stores its UserClaims in the request context.
-func NewAuthMiddleware(publicKeyBase64 string) (func(http.Handler) http.Handler, error) {
-	publicKey, err := ParseMLDSAPublicKey(publicKeyBase64)
+// privateKeyBase64 (the same seed the token issuer reads; only its public half is kept) and stores
+// its UserClaims in the request context.
+func NewAuthMiddleware(privateKeyBase64 string) (func(http.Handler) http.Handler, error) {
+	publicKey, err := DeriveMLDSAPublicKey(privateKeyBase64)
 	if err != nil {
-		return nil, fmt.Errorf("parse jwt public key: %w", err)
+		return nil, fmt.Errorf("parse jwt key: %w", err)
 	}
 
 	return func(next http.Handler) http.Handler {

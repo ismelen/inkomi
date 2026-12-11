@@ -2,6 +2,7 @@ package security_test
 
 import (
 	"crypto/rand"
+	"encoding/base64"
 	"strings"
 	"testing"
 	"time"
@@ -69,11 +70,11 @@ func TestArgon2PasswordHasher_Hash_SamePassword_DifferentSalt(t *testing.T) {
 func newPrivateKey(t *testing.T) (*mldsa65.PublicKey, string) {
 	t.Helper()
 
-	var seed [mldsa65.SeedSize]byte
-	_, err := rand.Read(seed[:])
+	seed := make([]byte, mldsa65.SeedSize)
+	_, err := rand.Read(seed)
 	require.NoError(t, err)
-	privateSeed, publicKeyBase64 := httpauth.EncodeMLDSAKeys(seed)
-	publicKey, err := httpauth.ParseMLDSAPublicKey(publicKeyBase64)
+	privateSeed := base64.StdEncoding.EncodeToString(seed)
+	publicKey, err := httpauth.DeriveMLDSAPublicKey(privateSeed)
 	require.NoError(t, err)
 	return publicKey, privateSeed
 }

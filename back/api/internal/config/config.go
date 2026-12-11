@@ -71,7 +71,6 @@ type AppConfig struct {
 	// issued keep working.
 	TokenIssuer        string
 	JwtPrivateKey      string
-	JwtPublicKey       string
 	AccessTokenTTL     time.Duration
 	RefreshTokenTTL    time.Duration
 	GoogleClientIds    []string
@@ -157,7 +156,6 @@ func Load() {
 
 		TokenIssuer:        stringOr(os.Getenv("TOKEN_ISSUER"), defaultTokenIssuer),
 		JwtPrivateKey:      os.Getenv("JWT_PRIVATE_KEY"),
-		JwtPublicKey:       os.Getenv("JWT_PUBLIC_KEY"),
 		AccessTokenTTL:     durationOr(os.Getenv("ACCESS_TOKEN_TTL"), defaultAccessTokenTTL),
 		RefreshTokenTTL:    durationOr(os.Getenv("REFRESH_TOKEN_TTL"), defaultRefreshTokenTTL),
 		GoogleClientIds:    list(os.Getenv("GOOGLE_CLIENT_IDS")),

@@ -56,7 +56,7 @@ func main() {
 	}
 	defer jobQueue.Close()
 
-	authMiddleware, err := httpauth.NewAuthMiddleware(config.Env.JwtPublicKey)
+	authMiddleware, err := httpauth.NewAuthMiddleware(config.Env.JwtPrivateKey)
 	if err != nil {
 		log.Fatal(err)
 	}
