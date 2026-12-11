@@ -49,7 +49,7 @@ flowchart TD
     MangaW <-->|Descarga Raw / Sube Procesado| Storage
     EpubW <-->|Descarga Procesado / Sube Final| Storage
     LibSvc -->|Sube Descargas MD5| Storage
-    EventListener -->|Envía Push| Firebase["Firebase / Dropbox"]
+    EventListener -->|Envía Push| Firebase["Firebase"]
 ```
 
 ---

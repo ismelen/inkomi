@@ -1,5 +1,7 @@
 # Reimplementación de `front/mobile` (diseño Mobile de `docs/ideas.excalidraw` + microservicios)
 
+> Documento histórico. Desde entonces se quitó Dropbox (login, vinculación, carpeta y `to_cloud`): todos los resultados van a R2, duran 24 h y se descargan desde la app o desde el enlace del Kobo de Ajustes (`/k/{código}`). Las reglas vigentes están en `front/mobile/CLAUDE.md`.
+
 ## Context
 
 La app actual (`front/mobile`, Expo SDK 54, expo-router, zustand) habla con el monolito legacy `back/api` (`/api/transactions/*`, polling, sin auth, token de Dropbox crudo en cada envío). El backend ya está migrado a microservicios detrás del ingress (`deploy/k8s/ingress.yaml`, **sin prefijo `/api`**) y el diseño móvil del excalidraw (frame "Mobile", 16 pantallas) define otra UX: lista única con agrupaciones, opciones manga por elemento/grupo, envío por URLs presignadas y actividad en tiempo real. Objetivo: reescribir la app para que cuadre con ese diseño y con los contratos reales, y redactar `front/mobile/CLAUDE.md`.
