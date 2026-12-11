@@ -191,3 +191,19 @@ func TestRoutes_Login_TokensResponseInCamelCase(t *testing.T) {
 	assert.NotEmpty(t, body["refreshTokenExpiresAt"])
 	assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
 }
+
+func TestRoutes_Profile_LegacyDropbox_Unlinked(t *testing.T) {
+	t.Parallel()
+
+	// Arrange
+	s := newServer(t)
+
+	// Act
+	rec := do(s.api, http.MethodGet, "/users/me", s.userToken, "")
+
+	// Assert
+	require.Equal(t, http.StatusOK, rec.Code)
+	var body map[string]any
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
+	assert.Equal(t, map[string]any{"linked": false, "folder": ""}, body["dropbox"])
+}
