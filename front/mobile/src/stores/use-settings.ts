@@ -9,15 +9,12 @@ import { asyncStorage } from './persist-storage';
 
 interface SettingsState {
   ereaderKey: string;
-  /** Initial value of the Dropbox switch in Home. */
-  toCloudDefault: boolean;
   language?: SupportedLanguage;
   defaultManga: MangaConfig;
   notifications: boolean;
   /** Manga configs saved with a name, to reuse in any item, group or the default. */
   mangaProfiles: MangaProfile[];
   setEReader(key: string): void;
-  setToCloudDefault(value: boolean): void;
   setLanguage(language: SupportedLanguage): Promise<void>;
   setDefaultManga(config: MangaConfig): void;
   setNotifications(value: boolean): void;
@@ -31,12 +28,10 @@ export const useSettings = create<SettingsState>()(
   persist(
     immer((set) => ({
       ereaderKey: defaultEReaderKey,
-      toCloudDefault: false,
       defaultManga: defaultMangaConfig,
       notifications: true,
       mangaProfiles: [],
       setEReader: (key) => set({ ereaderKey: key }),
-      setToCloudDefault: (value) => set({ toCloudDefault: value }),
       setLanguage: async (language) => {
         await i18n.changeLanguage(language);
         set({ language });

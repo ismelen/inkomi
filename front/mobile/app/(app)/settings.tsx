@@ -3,15 +3,14 @@ import { ActivityIndicator, Alert, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { errorKey } from '../../src/api/api-error';
-import { DropboxFolderPicker } from '../../src/components/settings/dropbox-folder-picker';
 import { EReaderPicker } from '../../src/components/settings/ereader-picker';
+import { KoboSection } from '../../src/components/settings/kobo-section';
 import { MangaProfileSheet } from '../../src/components/options/manga-profile-sheet';
 import { Header } from '../../src/components/ui/header';
 import { Screen } from '../../src/components/ui/screen';
 import { SButton } from '../../src/components/ui/s-button';
 import { SSegmented } from '../../src/components/ui/s-segmented';
 import { SSwitch } from '../../src/components/ui/s-switch';
-import { SText } from '../../src/components/ui/s-text';
 import { SectionTitle, SettingRow } from '../../src/components/ui/setting-row';
 import { appVersion } from '../../src/config';
 import { supportedLanguages } from '../../src/i18n/i18n';
@@ -26,11 +25,10 @@ import { colors, spacing } from '../../src/theme';
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const signOut = useSession((s) => s.signOut);
-  const { profile, loading, load, linkDropbox, unlinkDropbox, setDropboxFolder } = useProfile();
+  const { profile, loading } = useProfile();
   const settings = useSettings();
   const ereader = findEReader(settings.ereaderKey);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [folderPickerOpen, setFolderPickerOpen] = useState(false);
   const [profilesOpen, setProfilesOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -55,8 +53,6 @@ export default function SettingsScreen() {
       if (await enablePush()) settings.setNotifications(true);
       else Alert.alert(t('settings.notifications'), t('settings.notificationsDenied'));
     });
-
-  const dropbox = profile?.dropbox;
 
   return (
     <Screen bottomInset>
@@ -89,71 +85,7 @@ export default function SettingsScreen() {
           onPress={() => setPickerOpen(true)}
         />
 
-        <SectionTitle>{t('settings.dropbox')}</SectionTitle>
-        {!profile ? (
-          loading ? (
-            <ActivityIndicator color={colors.primary} />
-          ) : (
-            <SButton
-              variant="secondary"
-              compact
-              label={t('common.retry')}
-              onPress={() => void attempt('profile', load)}
-            />
-          )
-        ) : dropbox?.linked ? (
-          <>
-            <SettingRow
-              label={t('settings.connected')}
-              description={dropbox.email}
-              right={
-                <SButton
-                  variant="secondary"
-                  compact
-                  label={t('settings.disconnect')}
-                  loading={busy === 'unlink'}
-                  onPress={() => void attempt('unlink', unlinkDropbox)}
-                />
-              }
-            />
-            <SettingRow
-              label={t('settings.folder')}
-              description={dropbox.folder || t('settings.folderPicker.root')}
-              right={
-                <SButton
-                  variant="secondary"
-                  compact
-                  icon="folder"
-                  label={t('settings.change')}
-                  onPress={() => setFolderPickerOpen(true)}
-                />
-              }
-              onPress={() => setFolderPickerOpen(true)}
-            />
-            <SettingRow
-              label={t('settings.toCloudDefault')}
-              right={
-                <SSwitch
-                  value={settings.toCloudDefault}
-                  onValueChange={settings.setToCloudDefault}
-                />
-              }
-            />
-          </>
-        ) : (
-          <SettingRow
-            label={t('settings.disconnected')}
-            right={
-              <SButton
-                compact
-                icon="cloud"
-                label={t('settings.connect')}
-                loading={busy === 'link'}
-                onPress={() => void attempt('link', linkDropbox)}
-              />
-            }
-          />
-        )}
+        <KoboSection />
 
         <SectionTitle>{t('settings.notifications')}</SectionTitle>
         <SettingRow
@@ -203,12 +135,6 @@ export default function SettingsScreen() {
         />
       </ScrollView>
       <MangaProfileSheet visible={profilesOpen} onClose={() => setProfilesOpen(false)} />
-      <DropboxFolderPicker
-        visible={folderPickerOpen}
-        initial={profile?.dropbox.folder ?? ''}
-        onSelect={setDropboxFolder}
-        onClose={() => setFolderPickerOpen(false)}
-      />
       <EReaderPicker
         visible={pickerOpen}
         title={t('settings.reader')}

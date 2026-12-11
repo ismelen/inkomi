@@ -1,6 +1,7 @@
 import { http } from './http-client';
 import {
   DownloadResponse,
+  KoboLinkResponse,
   RetryUploadResponse,
   SourceDTO,
   UploadListQuery,
@@ -21,4 +22,7 @@ export const uploadsApi = {
     http.get<UploadListResponse>('/uploads', { query: { ...query } }),
   download: (sourceId: string) =>
     http.get<DownloadResponse>(`/uploads/${encodeURIComponent(sourceId)}/download`),
+  koboLink: () => http.get<KoboLinkResponse>('/uploads/kobo-link'),
+  /** A new Kobo link; the previous one stops working. */
+  rotateKoboLink: () => http.post<KoboLinkResponse>('/uploads/kobo-link/rotate'),
 };

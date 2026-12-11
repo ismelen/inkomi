@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { authApi } from '../../src/api/auth-api';
 import { errorKey } from '../../src/api/api-error';
 import { TokensResponse } from '../../src/api/types/auth';
-import { getDropboxRefreshToken } from '../../src/services/dropbox-oauth';
 import { getGoogleIdToken } from '../../src/services/google-signin';
 import { useSession } from '../../src/stores/use-session';
 import { colors, spacing } from '../../src/theme';
@@ -15,7 +14,7 @@ import { SText } from '../../src/components/ui/s-text';
 import { STextInput } from '../../src/components/ui/s-text-input';
 
 type Mode = 'signIn' | 'register';
-type Pending = 'password' | 'google' | 'dropbox' | null;
+type Pending = 'password' | 'google' | null;
 
 const minPassword = 8;
 
@@ -54,13 +53,6 @@ export default function LoginScreen() {
     run('google', async (deviceId) => {
       const idToken = await getGoogleIdToken();
       return idToken ? authApi.google({ idToken, deviceId }) : undefined;
-    });
-
-  // Signing in with Dropbox also links it as the upload folder.
-  const dropbox = () =>
-    run('dropbox', async (deviceId) => {
-      const refreshToken = await getDropboxRefreshToken();
-      return refreshToken ? authApi.dropbox({ refreshToken, deviceId }) : undefined;
     });
 
   const canSubmit =
@@ -144,14 +136,6 @@ export default function LoginScreen() {
             onPress={google}
             disabled={pending !== null && pending !== 'google'}
             loading={pending === 'google'}
-          />
-          <SButton
-            variant="secondary"
-            icon="cloud"
-            label={t('auth.dropbox')}
-            onPress={dropbox}
-            disabled={pending !== null && pending !== 'dropbox'}
-            loading={pending === 'dropbox'}
           />
         </ScrollView>
       </KeyboardAvoidingView>

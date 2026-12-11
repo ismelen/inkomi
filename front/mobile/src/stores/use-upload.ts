@@ -28,7 +28,7 @@ interface UploadState {
   files: UploadFile[];
   /** i18n key of a request error. */
   error?: string;
-  send(toCloud: boolean): Promise<void>;
+  send(): Promise<void>;
   /** Uploads again the failed files of the last sends, into their original folders. */
   retryFailed(): Promise<void>;
   /** Whether some list item failed to upload and can be retried. */
@@ -111,7 +111,7 @@ export const useUpload = create<UploadState>()(
       });
 
     /** Runs the new items of list and the retries; returns the confirmed list item ids. */
-    const execute = async (list: ListSnapshot, retries: UploadJob[], toCloud: boolean) => {
+    const execute = async (list: ListSnapshot, retries: UploadJob[]) => {
       const { ereaderKey, defaultManga } = useSettings.getState();
       const run = newRun();
       current = run;
@@ -122,7 +122,7 @@ export const useUpload = create<UploadState>()(
           async () => {
             const ids: string[] = [];
             if (!isEmpty(list)) {
-              ids.push(...(await run.run(list, { ereaderKey, toCloud, defaultManga })));
+              ids.push(...(await run.run(list, { ereaderKey, defaultManga })));
             }
             if (retries.length > 0) ids.push(...(await run.retry(retries)));
             return ids;
@@ -150,7 +150,7 @@ export const useUpload = create<UploadState>()(
       phase: 'idle',
       files: [],
 
-      send: async (toCloud) => {
+      send: async () => {
         if (current) return;
         const { items, groups, rootOrder } = useList.getState();
         const retries = pendingRetries();
@@ -159,7 +159,7 @@ export const useUpload = create<UploadState>()(
           new Set(retries.map((j) => j.listItemId))
         );
         set({ visible: true, phase: 'requesting', files: [], error: undefined });
-        await execute(list, retries, toCloud);
+        await execute(list, retries);
       },
 
       retryFailed: async () => {
@@ -167,7 +167,7 @@ export const useUpload = create<UploadState>()(
         const retries = pendingRetries();
         if (retries.length === 0) return;
         set({ visible: true, phase: 'uploading', error: undefined });
-        await execute({ items: {}, groups: {}, rootOrder: [] }, retries, false);
+        await execute({ items: {}, groups: {}, rootOrder: [] }, retries);
       },
 
       hasFailed: () => pendingRetries().length > 0,

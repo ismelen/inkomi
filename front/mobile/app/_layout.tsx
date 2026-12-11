@@ -61,7 +61,6 @@ export default function RootLayout() {
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
-        <Stack.Screen name="oauth" />
       </Stack>
       <UpdateModal />
     </GestureHandlerRootView>

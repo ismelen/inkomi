@@ -5,7 +5,7 @@ App de Expo para enviar libros y manga al e-reader a través de los microservici
 ## Arranque
 
 ```bash
-cp .env.template .env      # EXPO_PUBLIC_BACKEND_URL, EXPO_PUBLIC_DROPBOX_API_KEY, EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
+cp .env.template .env      # EXPO_PUBLIC_BACKEND_URL, EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
 npm install
 npx expo run:android       # dev build (Google Sign-In y FCM no funcionan en Expo Go)
 npm start                  # Metro para el dev build ya instalado

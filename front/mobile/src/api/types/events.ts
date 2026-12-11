@@ -30,6 +30,5 @@ export interface SentPushData {
   type: 'sent';
   id: string;
   filename: string;
-  toCloud: string;
   parentId?: string;
 }

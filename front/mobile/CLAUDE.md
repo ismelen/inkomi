@@ -4,22 +4,21 @@
 
 - Expo SDK 54 (dev build, nada de Expo Go: Google Sign-In, FCM y los módulos nativos lo necesitan), React Native 0.81, TypeScript estricto, expo-router 6, zustand 5 + immer, expo-sqlite, i18next.
 - `npm start` (Metro) · `npx expo run:android` (dev build) · `npm run typecheck` (`tsc --noEmit`) · `npx prettier --check .`.
-- Variables en `.env` (ver `.env.template`): `EXPO_PUBLIC_BACKEND_URL` (sin `/api`), `EXPO_PUBLIC_DROPBOX_API_KEY`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`. Solo se leen en `src/config.ts`.
+- Variables en `.env` (ver `.env.template`): `EXPO_PUBLIC_BACKEND_URL` (sin `/api`), `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`. Solo se leen en `src/config.ts`.
 - Entrada `index.ts`: registra el handler de FCM en background antes de `expo-router/entry`.
 
 ## Layout
 
 ```
 app/_layout.tsx            fuentes, i18n, hidrata la sesión; Stack.Protected (auth) vs (app)
-app/(auth)/login.tsx       login / registro / Google / Dropbox
+app/(auth)/login.tsx       login / registro / Google
 app/(app)/_layout.tsx      con sesión: arranca WS + sync + push + perfil; monta SendingModal
 app/(app)/*.tsx            index (Home), search, activity (En curso), history, settings, wishlist (Deseados),
                            options/[id] (item | grupo | "default"), group/[id]/reorder
-app/oauth.tsx              redirect del OAuth de Dropbox
 src/api/                   http-client, ws-client, un módulo por servicio, api-error
 src/api/types/             espejo de los DTOs del backend
 src/models/                tipos y lógica pura (lista, manga-config, ereaders, upload-tree, activity-view)
-src/services/              SQLite, sync, subida, descarga, push, OAuth, pickers (sin React)
+src/services/              SQLite, sync, subida, descarga, push, pickers (sin React)
 src/stores/                zustand por dominio (use-session, use-list, use-activity…)
 src/components/ui/         primitivas (SText, SButton, SIcon, SModal, SSheet…)
 src/components/<dominio>/  list, activity, history, books, upload, options, settings
@@ -44,14 +43,14 @@ modules/file-handler/      módulo nativo Android: copia content:// a la caché
 
 ## Red
 
-- Todo HTTP pasa por `src/api/http-client.ts`; nunca `fetch` suelto (excepto el intercambio OAuth con Dropbox, que no es nuestro backend).
+- Todo HTTP pasa por `src/api/http-client.ts`; nunca `fetch` suelto.
 - Refresh **single-flight**: el refresh token rota y es de un solo uso; dos refresh en paralelo cierran la sesión. Usar `refreshAccessToken`/`getValidAccessToken`, nunca llamar a `/auth/refresh` a mano. Un refresh rechazado (401) borra los tokens y la app vuelve al login.
 - El WebSocket (`ws-client`) se autentica con la cabecera `Authorization: Bearer` (tercer argumento del `WebSocket` de RN), reconecta con backoff, se cierra en background y se reabre al volver a primer plano.
 
 ## Envío
 
 - `POST /uploads/request` → `PUT` binario a cada `url` (presignada, caduca en 15 min) → `PATCH /uploads/done/{id}` por cada fichero y cada item `library`. **Nunca** PATCH sobre una fila folder.
-- Los hijos de una carpeta heredan dirección, `to_cloud` y config del padre. Un item manga solo manda `config_hash` propio si tiene opciones propias.
+- Los hijos de una carpeta heredan dirección y config del padre. Un item manga solo manda `config_hash` propio si tiene opciones propias.
 - Android: los `content://` se copian a la caché con `modules/file-handler` antes de subir, y la subida corre dentro de `react-native-background-actions` (`services/background-task.ts`).
 - Los ítems confirmados salen de la lista; los fallidos se quedan.
 
@@ -73,6 +72,8 @@ modules/file-handler/      módulo nativo Android: copia content:// a la caché
 ## Descargas
 
 - Solo con el enlace prefirmado de `GET /uploads/{id}/download`, pedido en cada toque: caduca, nunca se cachea la URL. 409/404 se muestran y no se reintentan en bucle.
+- Los resultados están 24 h (`models.ResultTTL` en la api, `resultTtlMs` aquí); después la descarga da 410 y el historial los marca caducados.
+- Kobo: en Ajustes, `components/settings/kobo-section.tsx` muestra el enlace de `GET /uploads/kobo-link` (página pública de solo lectura `/k/{código}` servida por la api) con Compartir y Generar otro (`POST /uploads/kobo-link/rotate`).
 - Compartir = `Sharing.shareAsync`. Descargar = carpeta SAF elegida y recordada (Android) / share sheet (iOS).
 
 ## Actualizaciones de la app (sin Google Play)

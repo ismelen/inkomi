@@ -6,6 +6,7 @@ import {
   downloadablesOf,
   isCancelled,
   isDownloadable,
+  isExpired,
   isFolder,
   treeError,
   treeFinishedAt,
@@ -32,6 +33,8 @@ export function HistoryRow({ tree, busy, onDownload, onShare, onOpenResults, onS
   const files = downloadablesOf(tree);
   const multiple = isFolder(tree);
   const single = !multiple && isDownloadable(tree.root) ? tree.root : null;
+  // The results are kept 24 h after they finish; past that only the record stays.
+  const expired = files.length > 0 && files.every((f) => isExpired(f));
 
   const summary = [
     tree.root.join && multiple
@@ -70,6 +73,10 @@ export function HistoryRow({ tree, busy, onDownload, onShare, onOpenResults, onS
           </SText>
         ) : error !== null ? (
           <ErrorText error={error} onPress={onShowError} />
+        ) : expired ? (
+          <SText variant="small" tone="textSecondary">
+            {t('history.expired')}
+          </SText>
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
             <View

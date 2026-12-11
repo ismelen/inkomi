@@ -93,8 +93,27 @@ export function downloadablesOf(tree: UploadTree): LocalSource[] {
   return tree.root.join ? resultsOf(tree) : itemsOf(tree);
 }
 
-export function isDownloadable(source: LocalSource): boolean {
-  return source.isFile && (source.status === 'done' || source.status === 'sent');
+/** How long a result can be downloaded after it finishes (models.ResultTTL in the api). */
+export const resultTtlMs = 24 * 60 * 60 * 1000;
+
+/** When a finished file stops being downloadable; null while it isn't finished. */
+export function expiresAt(source: LocalSource): number | null {
+  if (!source.completedAt) return null;
+  const completed = Date.parse(source.completedAt);
+  return Number.isNaN(completed) ? null : completed + resultTtlMs;
+}
+
+export function isExpired(source: LocalSource, now = Date.now()): boolean {
+  const expires = expiresAt(source);
+  return expires !== null && expires <= now;
+}
+
+export function isDownloadable(source: LocalSource, now = Date.now()): boolean {
+  return (
+    source.isFile &&
+    (source.status === 'done' || source.status === 'sent') &&
+    !isExpired(source, now)
+  );
 }
 
 export function treeSize(tree: UploadTree): number {

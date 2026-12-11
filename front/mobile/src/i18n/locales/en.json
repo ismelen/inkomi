@@ -27,13 +27,11 @@
     "signIn": "Sign in",
     "register": "Create account",
     "orContinueWith": "or continue with",
-    "google": "Continue with Google",
-    "dropbox": "Continue with Dropbox"
+    "google": "Continue with Google"
   },
   "home": {
     "searchPlaceholder": "Search books…",
     "empty": "Add files or folders, or search books to start",
-    "dropbox": "Dropbox",
     "send": "Send",
     "selected_one": "{{count}} item selected",
     "selected_other": "{{count}} items selected",
@@ -174,7 +172,7 @@
     "now": "Now on: {{titles}}",
     "cancel": "Cancel sending",
     "cancelTitle": "Cancel the sending?",
-    "cancelMessage": "“{{title}}” will stop being prepared. Whatever is already saved in Dropbox is not deleted.",
+    "cancelMessage": "“{{title}}” will stop being prepared.",
     "cancelKeep": "No, keep going",
     "cancelConfirm": "Yes, cancel"
   },
@@ -197,7 +195,8 @@
     "share": "Share",
     "saved": "Saved",
     "results": "Results",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "expired": "Expired"
   },
   "settings": {
     "title": "Settings",
@@ -207,26 +206,18 @@
     "reader": "Reader",
     "readerSize": "{{width}} × {{height}} px",
     "readerKepub": "{{width}} × {{height}} px · automatic kepubify",
-    "dropbox": "Dropbox",
-    "connected": "Connected",
-    "disconnected": "Not connected",
-    "connect": "Connect",
-    "disconnect": "Disconnect",
-    "folder": "Folder",
-    "toCloudDefault": "Save to Dropbox by default",
     "notifications": "Notifications",
     "notificationsDenied": "Allow Inkomi notifications in the system settings",
     "language": "Language",
     "defaultManga": "Default manga",
     "version": "v{{version}}",
-    "change": "Change",
-    "folderPicker": {
-      "title": "Dropbox folder",
-      "root": "Dropbox root",
-      "empty": "No subfolders",
-      "newName": "New folder name",
-      "create": "Create",
-      "select": "Use “{{folder}}”"
+    "kobo": {
+      "title": "Kobo",
+      "hint": "Open this link in the Kobo browser to download the books finished in the last 24 h. No sign in needed.",
+      "share": "Share link",
+      "rotate": "Generate a new link",
+      "rotateTitle": "Generate a new link?",
+      "rotateBody": "The current link will stop working. Use it if you shared the link by mistake."
     }
   },
   "languages": {
@@ -255,14 +246,11 @@
     "invalidEmail": "The email is not valid",
     "weakPassword": "The password must have between 8 and 128 characters",
     "invalidDeviceId": "Invalid device id",
-    "invalidDropboxFolder": "The Dropbox folder is not valid",
     "emailTaken": "There is already an account with that email",
     "invalidCredentials": "Wrong email or password",
     "sessionExpired": "Your session expired, sign in again",
     "invalidExternalToken": "The external account couldn't be verified",
     "userNotFound": "The user doesn't exist",
-    "dropboxNotLinked": "Dropbox is not linked",
-    "dropboxAccountTaken": "That Dropbox account is linked to another user",
     "invalidFcmToken": "Notifications couldn't be enabled",
     "emptyQuery": "Type something to search",
     "noMirror": "The library is not available right now, try later",
@@ -275,14 +263,13 @@
     "noRelease": "No version has been published",
     "releaseUnavailable": "Updates can't be checked right now",
     "sourceNotRetryable": "This file can no longer be retried",
-    "dropboxFolderMissing": "The Dropbox folder does not exist",
-    "dropboxFolderExists": "A folder with that name already exists",
     "insufficientStorage": "The server is out of space right now. Try again later",
     "sourceNotCancellable": "This send already finished",
     "wishlistDuplicate": "Already in your wishlist",
     "wishlistFull": "Your wishlist is full",
     "catalogUnavailable": "The book catalog isn't answering, try again later",
-    "workNotFound": "The catalog doesn't know this book"
+    "workNotFound": "The catalog doesn't know this book",
+    "expired": "The file is no longer available: files are kept for 24 h"
   },
   "update": {
     "title": "New version {{version}}",

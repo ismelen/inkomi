@@ -13,11 +13,6 @@ export interface GoogleLoginRequest {
   deviceId: string;
 }
 
-export interface DropboxLoginRequest {
-  refreshToken: string;
-  deviceId: string;
-}
-
 export interface RefreshTokenRequest {
   refreshToken: string;
 }

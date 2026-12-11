@@ -22,15 +22,12 @@ import { SButton } from '../../src/components/ui/s-button';
 import { SIcon } from '../../src/components/ui/s-icon';
 import { SIconButton } from '../../src/components/ui/s-icon-button';
 import { SModal } from '../../src/components/ui/s-modal';
-import { SSwitch } from '../../src/components/ui/s-switch';
 import { SText } from '../../src/components/ui/s-text';
 import { Group } from '../../src/models/group';
 import { ListItem } from '../../src/models/list-item';
 import { nextFrame, pickBookFiles, pickBookFolder } from '../../src/services/file-picker';
 import { useActivity } from '../../src/stores/use-activity';
 import { useList } from '../../src/stores/use-list';
-import { useProfile } from '../../src/stores/use-profile';
-import { useSettings } from '../../src/stores/use-settings';
 import { useUpload } from '../../src/stores/use-upload';
 import { colors, radii, spacing } from '../../src/theme';
 
@@ -48,13 +45,9 @@ export default function HomeScreen() {
   const { items, groups, rootOrder, selecting, selection } = useList();
   const list = useList.getState();
   const queueCount = useActivity((s) => s.queue.length);
-  const toCloudDefault = useSettings((s) => s.toCloudDefault);
-  const dropboxLinked = useProfile((s) => s.profile?.dropbox.linked ?? false);
   const sendUpload = useUpload((s) => s.send);
   const sending = useUpload((s) => s.phase === 'requesting' || s.phase === 'uploading');
 
-  const [toCloud, setToCloud] = useState(toCloudDefault);
-  const [linking, setLinking] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [editingGroup, setEditingGroup] = useState<Group | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -103,21 +96,6 @@ export default function HomeScreen() {
   const longPressRow = (id: string) => {
     if (selecting) list.toggleSelected(id);
     else list.startSelection(id);
-  };
-
-  const toggleCloud = async (value: boolean) => {
-    if (!value || dropboxLinked) {
-      setToCloud(value);
-      return;
-    }
-    setLinking(true);
-    try {
-      if (await useProfile.getState().linkDropbox()) setToCloud(true);
-    } catch (err) {
-      showError(t('settings.dropbox'), err, t);
-    } finally {
-      setLinking(false);
-    }
   };
 
   const addFiles = async () => {
@@ -313,18 +291,9 @@ export default function HomeScreen() {
           </>
         ) : (
           <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-              <SSwitch
-                value={toCloud}
-                onValueChange={toggleCloud}
-                disabled={linking}
-                accessibilityLabel={t('home.dropbox')}
-              />
-              <SText variant="label">{t('home.dropbox')}</SText>
-            </View>
             <SButton
               label={t('home.send')}
-              onPress={() => void sendUpload(toCloud)}
+              onPress={() => void sendUpload()}
               disabled={rows.length === 0 || sending}
               style={{ flex: 1 }}
             />

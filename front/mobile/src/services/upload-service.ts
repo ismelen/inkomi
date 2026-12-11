@@ -22,7 +22,6 @@ export interface ListSnapshot {
 
 export interface SendOptions {
   ereaderKey: string;
-  toCloud: boolean;
   defaultManga: MangaConfig;
 }
 
@@ -83,7 +82,6 @@ function itemSource(
       filename: item.md5,
       config_hash: configKey,
       reading_direction: direction,
-      to_cloud: opts.toCloud,
     };
   }
   return {
@@ -93,7 +91,6 @@ function itemSource(
     filename: item.name,
     config_hash: configKey,
     reading_direction: direction,
-    to_cloud: opts.toCloud,
   };
 }
 
@@ -115,7 +112,6 @@ export function buildPlan(list: ListSnapshot, opts: SendOptions): Plan {
         filename: group.title,
         config_hash: groupHasManga ? configs.keyOf(groupConfig) : undefined,
         reading_direction: group.rtl ? 'rtl' : 'ltr',
-        to_cloud: opts.toCloud,
         should_join: group.join,
         items: items.map((item) =>
           itemSource(
@@ -155,7 +151,6 @@ function localRow(
     id: dto.id!,
     title: dto.title,
     filename: dto.filename,
-    toCloud: dto.to_cloud,
     status: 'pending_upload',
     errorMsg: null,
     size: dto.size ?? null,

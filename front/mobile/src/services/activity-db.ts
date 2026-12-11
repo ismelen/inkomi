@@ -14,6 +14,7 @@ const schema = `
     title TEXT NOT NULL,
     filename TEXT NOT NULL,
     kepubify INTEGER NOT NULL DEFAULT 0,
+    -- unused since Dropbox was removed; kept so existing databases need no migration
     toCloud INTEGER NOT NULL DEFAULT 0,
     isRtl INTEGER NOT NULL DEFAULT 0,
     "join" INTEGER NOT NULL DEFAULT 0,
@@ -61,7 +62,6 @@ interface SourceRecord {
   title: string;
   filename: string;
   kepubify: number;
-  toCloud: number;
   isRtl: number;
   join: number;
   status: SourceStatus;
@@ -123,7 +123,6 @@ function fromRecord(r: SourceRecord): LocalSource {
     title: r.title,
     filename: r.filename,
     kepubify: !!r.kepubify,
-    toCloud: !!r.toCloud,
     isRtl: !!r.isRtl,
     join: !!r.join,
     status: r.status,
@@ -215,15 +214,14 @@ async function upsert(conn: SQLite.SQLiteDatabase, s: LocalSource) {
 
   await conn.runAsync(
     `INSERT INTO sources (
-      id, parentId, title, filename, kepubify, toCloud, isRtl, "join", status, errorMsg, size,
+      id, parentId, title, filename, kepubify, isRtl, "join", status, errorMsg, size,
       isFile, createdAt, updatedAt, completedAt, position, isResult, kind, ext
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (id) DO UPDATE SET
       parentId = excluded.parentId,
       title = excluded.title,
       filename = excluded.filename,
       kepubify = excluded.kepubify,
-      toCloud = excluded.toCloud,
       isRtl = excluded.isRtl,
       "join" = excluded."join",
       status = excluded.status,
@@ -243,7 +241,6 @@ async function upsert(conn: SQLite.SQLiteDatabase, s: LocalSource) {
       s.title,
       s.filename,
       s.kepubify ? 1 : 0,
-      s.toCloud ? 1 : 0,
       s.isRtl ? 1 : 0,
       s.join ? 1 : 0,
       s.status,
