@@ -20,6 +20,14 @@ type MockSourceRepository struct {
 	UpsertResultFn                   func(ctx context.Context, result *models.Source) error
 	ListResultsByParentIdAndUserIdFn func(ctx context.Context, parentId string, userId int) ([]models.Source, error)
 	DeleteFn                         func(ctx context.Context, id string, userId int) error
+	ListDownloadableByUserIdFn       func(ctx context.Context, userId int, since time.Time) ([]models.Source, error)
+}
+
+func (m *MockSourceRepository) ListDownloadableByUserId(ctx context.Context, userId int, since time.Time) ([]models.Source, error) {
+	if m.ListDownloadableByUserIdFn != nil {
+		return m.ListDownloadableByUserIdFn(ctx, userId, since)
+	}
+	return nil, nil
 }
 
 func (m *MockSourceRepository) Create(ctx context.Context, source *models.Source) (string, error) {

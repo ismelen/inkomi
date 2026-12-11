@@ -8,10 +8,12 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/ismelen/inkomi/back/api/internal/config"
+	"github.com/ismelen/inkomi/back/api/internal/modules/manga/ui/middlewares"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/domain/models"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/domain/ports"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/infra/cloud"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/infra/datasources"
+	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/infra/kobocodec"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/infra/queue"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/infra/repositories"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/infra/sockethub"
@@ -21,9 +23,14 @@ import (
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/canceltransaction"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/forwardevents"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/getdownload"
+	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/getkobodownload"
+	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/getkobolink"
+	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/listkobofiles"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/listuploads"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/newupload"
+	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/resolvekobouser"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/retryupload"
+	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/rotatekobolink"
 	"github.com/ismelen/inkomi/back/api/internal/modules/transactions/usecases/uploaddone"
 	"github.com/ismelen/inkomi/back/api/internal/platform/storage"
 	"github.com/ismelen/inkomi/back/api/migrations"
@@ -46,6 +53,7 @@ func Transactions(d *Deps, router chi.Router) func() {
 	configRepo := repositories.NewSQLiteConfigRepository(db.DB)
 	hub := sockethub.NewSocketHub()
 
+	getDownloadUC := getdownload.NewGetDownloadUC(sourceRepo, cloudStorage, time.Now)
 	uploadsHandler := handlers.NewUploadsHandler(
 		newupload.NewNewUploadRequestUC(db, sourceRepo, configRepo, cloudStorage, quota, models.StorageEstimateOptions{
 			EpubRatio:       config.Env.StorageEpubRatio,
@@ -55,13 +63,15 @@ func Transactions(d *Deps, router chi.Router) func() {
 		}),
 		uploaddone.NewUploadDoneUC(sourceRepo, cloudStorage, eventQueue),
 		listuploads.NewListUploadsUC(sourceRepo),
-		getdownload.NewGetDownloadUC(sourceRepo, cloudStorage, time.Now),
+		getDownloadUC,
 		retryupload.NewRetryUploadUC(sourceRepo, cloudStorage),
 		canceltransaction.NewCancelTransactionUC(
 			db, sourceRepo, repositories.NewSQLiteStorageReservationRepository(db.DB),
 			d.Cancels, fileCleaner(d), d.JoinStore, hub,
 		),
 	)
+
+	koboHandler := newKoboHandler(db, sourceRepo, getDownloadUC)
 
 	if err := forwardevents.NewForwardEventsUC(hub, eventQueue, sourceRepo, quota).Execute(); err != nil {
 		log.Fatal(err)
@@ -72,14 +82,42 @@ func Transactions(d *Deps, router chi.Router) func() {
 		routes.SetupWsRoutes(r, handlers.NewWSHandler(hub))
 		r.Group(func(r chi.Router) {
 			r.Use(TimeoutMiddleware)
-			routes.SetupUploadRoutes(r, uploadsHandler)
+			routes.SetupUploadRoutes(r, uploadsHandler, koboHandler)
 		})
 	})
+
+	// public: the Kobo browser opens it without signing in
+	koboLimiter := middlewares.NewIPRateLimiter(koboRatePerMinute, koboBurst, config.Env.PreviewTrustProxy)
+	koboLimiter.Start(d.Ctx, time.Minute)
+	routes.SetupKoboRoutes(router, koboHandler, koboLimiter.Middleware, TimeoutMiddleware)
 
 	return func() {
 		CloseLogged("event queue", eventQueue.Close)()
 		CloseLogged("transactions.db", db.Close)()
 	}
+}
+
+const (
+	koboRatePerMinute = 30
+	koboBurst         = 10
+)
+
+func newKoboHandler(db *datasources.SQLiteDatasource, sourceRepo ports.ISourceRepository, getDownloadUC *getdownload.GetDownloadUC) *handlers.KoboHandler {
+	codec, err := kobocodec.NewAESKoboCodec(config.Env.TokenEncryptionKey)
+	if err != nil {
+		log.Fatal(err)
+	}
+	links := repositories.NewSQLiteKoboLinkRepository(db.DB)
+	resolveUser := resolvekobouser.NewResolveKoboUserUC(links, codec)
+
+	return handlers.NewKoboHandler(
+		getkobolink.NewGetKoboLinkUC(links, codec),
+		rotatekobolink.NewRotateKoboLinkUC(links, codec),
+		listkobofiles.NewListKoboFilesUC(resolveUser, sourceRepo, time.Now),
+		getkobodownload.NewGetKoboDownloadUC(resolveUser, getDownloadUC),
+		config.Env.PublicURL,
+		time.Now,
+	)
 }
 
 // transactionsStorage returns the signed urls and the space quota of the storage in use: urls of

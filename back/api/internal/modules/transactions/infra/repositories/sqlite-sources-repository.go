@@ -330,6 +330,15 @@ func (r *SQLiteSourceRepository) listSources(ctx context.Context, query string, 
 	return sources, rows.Err()
 }
 
+func (r *SQLiteSourceRepository) ListDownloadableByUserId(ctx context.Context, userId int, since time.Time) ([]models.Source, error) {
+	query := `SELECT ` + sourceColumns + `
+		FROM source AS s
+		WHERE s.userId = ? AND s.isFile = TRUE AND s.status IN ('done', 'sent') AND s.completedAt >= ?
+		ORDER BY s.completedAt DESC, s.position
+	`
+	return r.listSources(ctx, query, userId, since.UTC().Format(sqliteTimeLayout))
+}
+
 func (r *SQLiteSourceRepository) Delete(ctx context.Context, id string, userId int) error {
 	query := `DELETE FROM source WHERE id = ? AND userId = ?`
 	_, err := datasources.GetDB(ctx, r.db).ExecContext(ctx, query, id, userId)

@@ -58,3 +58,9 @@ CREATE TABLE IF NOT EXISTS storage_reservation (
 
 CREATE INDEX IF NOT EXISTS idx_storage_reservation_active
 	ON storage_reservation (releasedAt);
+
+-- Version of each user's Kobo link: regenerating the link bumps it and the old codes stop working.
+CREATE TABLE IF NOT EXISTS kobo_link (
+	userId INTEGER PRIMARY KEY,
+	version INTEGER NOT NULL DEFAULT 1
+);

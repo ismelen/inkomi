@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{.Text.Title}}</title>
+<style>
+body { margin: 0; padding: 16px; font-family: Georgia, serif; font-size: 22px; line-height: 1.4; color: #000; background: #fff; }
+h1 { font-size: 30px; margin: 0 0 8px; }
+p { margin: 0 0 16px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { border-top: 2px solid #000; }
+li:last-child { border-bottom: 2px solid #000; }
+a.file { display: block; padding: 18px 4px; color: #000; text-decoration: none; }
+.title { display: block; font-size: 24px; font-weight: bold; }
+.meta { display: block; font-size: 18px; }
+.action { display: block; font-size: 20px; text-decoration: underline; margin-top: 6px; }
+a.refresh { display: inline-block; margin: 8px 0 20px; padding: 10px 18px; border: 2px solid #000; color: #000; text-decoration: none; }
+</style>
+</head>
+<body>
+<h1>{{.Text.Title}}</h1>
+<p>{{.Text.Intro}}</p>
+<a class="refresh" href="{{.SelfURL}}">{{.Text.Refresh}}</a>
+{{if .Files}}
+<ul>
+{{range .Files}}
+<li><a class="file" href="{{.DownloadURL}}">
+<span class="title">{{.Title}}</span>
+<span class="meta">{{.Filename}}{{if .Size}} · {{.Size}}{{end}}{{if .Expires}} · {{.Expires}}{{end}}</span>
+<span class="action">{{$.Text.Download}}</span>
+</a></li>
+{{end}}
+</ul>
+{{else}}
+<p>{{.Text.Empty}}</p>
+{{end}}
+</body>
+</html>

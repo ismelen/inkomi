@@ -12,6 +12,7 @@ var (
 	ErrSourceNotCancellable = errors.New("source not cancellable")
 	ErrFileNotAvailable     = errors.New("file not available")
 	ErrSourceExpired        = errors.New("source expired")
+	ErrInvalidKoboCode      = errors.New("invalid kobo code")
 	ErrInvalidCursor        = errors.New("invalid cursor")
 	ErrInvalidLimit         = errors.New("invalid limit")
 )
