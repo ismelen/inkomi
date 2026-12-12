@@ -72,6 +72,7 @@ function itemSource(item: ListItem, configKey: string | undefined, rtl: boolean)
       title: item.title,
       type: 'library',
       filename: item.md5,
+      author: item.author || undefined,
       config_hash: configKey,
       reading_direction: direction,
     };
