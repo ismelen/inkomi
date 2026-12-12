@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>{{.Text.Title}}</title>
 <style>
-body { margin: 0; padding: 14px; font-family: Georgia, serif; font-size: 18px; line-height: 1.35; color: #000; background: #fff; }
-h1 { font-size: 24px; margin: 0 0 6px; }
+body { margin: 0; padding: 14px; font-family: Georgia, serif; font-size: 20px; line-height: 1.35; color: #000; background: #fff; }
+h1 { font-size: 27px; margin: 0 0 6px; }
 p { margin: 0 0 12px; }
 a.refresh { display: inline-block; margin: 4px 0 16px; padding: 8px 16px; border: 2px solid #000; color: #000; text-decoration: none; }
 ul { list-style: none; margin: 0; padding: 0; }
@@ -15,9 +15,9 @@ li { display: table; width: 100%; table-layout: fixed; border-top: 2px solid #00
 li:last-child { border-bottom: 2px solid #000; }
 .info { display: table-cell; vertical-align: middle; padding: 12px 12px 12px 2px; word-wrap: break-word; }
 .act { display: table-cell; vertical-align: middle; width: 64px; text-align: right; }
-.title { display: block; font-size: 19px; font-weight: bold; }
-.meta { display: block; font-size: 15px; }
-.note { display: block; font-size: 14px; margin-top: 2px; }
+.title { display: block; font-size: 22px; font-weight: bold; }
+.meta { display: block; font-size: 17px; }
+.note { display: block; font-size: 16px; margin-top: 2px; }
 .done { font-weight: bold; }
 .done svg { vertical-align: -2px; }
 a.dl { display: inline-block; width: 56px; height: 56px; border: 2px solid #000; background: #000; text-align: center; }
@@ -36,7 +36,7 @@ a.dl.again { background: #fff; }
 <div class="info">
 <span class="title">{{.Title}}</span>
 {{if or .Author .Size}}<span class="meta">{{.Author}}{{if and .Author .Size}} · {{end}}{{.Size}}</span>{{end}}
-<span class="note">{{if .Downloaded}}<span class="done"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l6 6L21 6" fill="none" stroke="#000" stroke-width="4"/></svg> {{$.Text.Downloaded}}</span>{{if .Expires}} · {{end}}{{end}}{{.Expires}}</span>
+<span class="note">{{if .Downloaded}}<span class="done"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l6 6L21 6" fill="none" stroke="#000" stroke-width="4"/></svg> {{$.Text.Downloaded}}</span>{{if .Expires}} · {{end}}{{end}}{{.Expires}}</span>
 </div>
 <div class="act">
 <a class="dl{{if .Downloaded}} again{{end}}" href="{{.DownloadURL}}" aria-label="{{$.Text.Download}}: {{.Title}}" title="{{$.Text.Download}}"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13M6 10l6 6 6-6M3 21h18" fill="none" stroke="{{if .Downloaded}}#000{{else}}#fff{{end}}" stroke-width="3"/></svg></a>
