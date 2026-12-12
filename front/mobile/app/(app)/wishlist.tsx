@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, View } from 'react-native';
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { AddWishRequest, WishItem, WishKind } from '../../src/api/types/wishlist';
+import { AddWishRequest, WishKind } from '../../src/api/types/wishlist';
+import { AuthorLink } from '../../src/components/books/author-link';
 import { BookCover } from '../../src/components/books/book-cover';
 import { AddWishModal } from '../../src/components/wishlist/add-wish-modal';
 import { SheetBook, WorkSheet } from '../../src/components/wishlist/work-sheet';
@@ -12,16 +12,9 @@ import { SIcon } from '../../src/components/ui/s-icon';
 import { SIconButton } from '../../src/components/ui/s-icon-button';
 import { SSegmented } from '../../src/components/ui/s-segmented';
 import { SText } from '../../src/components/ui/s-text';
-import { openLibrarySearch } from '../../src/services/library-search';
+import { openAuthor, openLibrarySearch } from '../../src/services/library-search';
 import { useWishlist } from '../../src/stores/use-wishlist';
 import { colors, radii, spacing } from '../../src/theme';
-
-function openAuthorWorks(item: WishItem) {
-  router.push({
-    pathname: '/author-works',
-    params: { name: item.title, authorKey: item.authorKey },
-  });
-}
 
 export default function WishlistScreen() {
   const { t } = useTranslation();
@@ -79,7 +72,9 @@ export default function WishlistScreen() {
           return (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
               <Pressable
-                onPress={() => (isAuthor ? openAuthorWorks(item) : setDetails(item))}
+                onPress={() =>
+                  isAuthor ? openAuthor(item.title, item.authorKey) : setDetails(item)
+                }
                 accessibilityRole="button"
                 accessibilityHint={t(isAuthor ? 'authorWorks.open' : 'workSheet.open')}
                 android_ripple={{ color: colors.ripple }}
@@ -102,11 +97,14 @@ export default function WishlistScreen() {
                   <SText variant="label" numberOfLines={2}>
                     {item.title}
                   </SText>
-                  {!!item.author && (
-                    <SText variant="small" tone="textSecondary" numberOfLines={1}>
-                      {item.author}
-                    </SText>
-                  )}
+                  {!!item.author &&
+                    (isAuthor ? (
+                      <SText variant="small" tone="textSecondary" numberOfLines={1}>
+                        {item.author}
+                      </SText>
+                    ) : (
+                      <AuthorLink author={item.author} authorKey={item.authorKey} />
+                    ))}
                 </View>
                 {isAuthor && <SIcon name="chevron_right" size={20} color={colors.textSecondary} />}
               </Pressable>

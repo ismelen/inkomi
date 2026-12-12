@@ -331,7 +331,12 @@
     },
     "count_one": "{{count}} libro",
     "count_other": "{{count}} libros",
-    "empty": "No se han encontrado libros de este autor"
+    "empty": "No se han encontrado libros de este autor",
+    "follow": "Añadir el autor a deseados",
+    "following": "Ya está en deseados",
+    "searchLibrary": "Buscar sus libros en la biblioteca",
+    "pickAuthor": "Elige un autor",
+    "openAuthor": "Ver autor: {{name}}"
   },
   "workSheet": {
     "title": "Sinopsis",

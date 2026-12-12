@@ -7,6 +7,7 @@ import { bookLanguagesOf, isBookLanguage } from '../../models/book-languages';
 import { SChip } from '../ui/s-chip';
 import { SIconButton } from '../ui/s-icon-button';
 import { SText } from '../ui/s-text';
+import { AuthorLink } from './author-link';
 import { BookCover } from './book-cover';
 
 interface Props {
@@ -23,7 +24,6 @@ export function BookResultRow({ book, added, onToggle, wished, onWish }: Props) 
   const language = bookLanguagesOf(book.language)
     .map((l) => (isBookLanguage(l) ? t(`bookLanguages.${l}`) : l))
     .join(', ');
-  const subtitle = [book.author, language].filter(Boolean).join(' · ');
   const addable = !!book.md5;
 
   return (
@@ -43,9 +43,10 @@ export function BookResultRow({ book, added, onToggle, wished, onWish }: Props) 
         <SText variant="label" numberOfLines={2}>
           {book.title}
         </SText>
-        {!!subtitle && (
+        {!!book.author && <AuthorLink author={book.author} />}
+        {!!language && (
           <SText variant="small" tone="textSecondary" numberOfLines={1}>
-            {subtitle}
+            {language}
           </SText>
         )}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>

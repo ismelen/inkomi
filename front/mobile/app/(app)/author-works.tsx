@@ -84,6 +84,10 @@ export default function AuthorWorksScreen() {
   );
 
   useEffect(() => {
+    if (useWishlist.getState().status === 'idle') void useWishlist.getState().load();
+  }, []);
+
+  useEffect(() => {
     void fetchPage(1);
     return () => controller.current?.abort();
   }, [fetchPage]);
@@ -108,6 +112,18 @@ export default function AuthorWorksScreen() {
           wish.title.toLowerCase() === w.title.toLowerCase())
     );
 
+  const following = wishes.some(
+    (wish) =>
+      wish.kind === 'author' &&
+      ((!!authorKey && wish.authorKey === authorKey) ||
+        wish.title.toLowerCase() === name.toLowerCase())
+  );
+
+  const follow = () =>
+    void addWish({ kind: 'author', title: name, authorKey: authorKey || undefined }).then(
+      (err) => err && Alert.alert(t('errors.title'), t(err))
+    );
+
   const wish = (w: WishSuggestion) =>
     void addWish({
       kind: 'book',
@@ -119,7 +135,27 @@ export default function AuthorWorksScreen() {
 
   return (
     <Screen bottomInset>
-      <Header title={name || t('authorWorks.title')} />
+      <Header
+        title={name || t('authorWorks.title')}
+        right={
+          !!name && (
+            <>
+              <SIconButton
+                icon={following ? 'check' : 'favorite'}
+                label={t(following ? 'authorWorks.following' : 'authorWorks.follow')}
+                color={following ? colors.success : colors.text}
+                disabled={following}
+                onPress={follow}
+              />
+              <SIconButton
+                icon="search"
+                label={t('authorWorks.searchLibrary')}
+                onPress={() => openLibrarySearch(name, 'author')}
+              />
+            </>
+          )
+        }
+      />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}

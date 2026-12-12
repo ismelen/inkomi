@@ -331,7 +331,12 @@
     },
     "count_one": "{{count}} book",
     "count_other": "{{count}} books",
-    "empty": "No books found for this author"
+    "empty": "No books found for this author",
+    "follow": "Add the author to wishlist",
+    "following": "Already in your wishlist",
+    "searchLibrary": "Search their books in the library",
+    "pickAuthor": "Pick an author",
+    "openAuthor": "See author: {{name}}"
   },
   "workSheet": {
     "title": "Synopsis",

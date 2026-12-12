@@ -6,6 +6,7 @@ import { wishlistApi } from '../../api/wishlist-api';
 import { WorkDetails } from '../../api/types/wishlist';
 import { openLibrarySearch } from '../../services/library-search';
 import { colors, spacing } from '../../theme';
+import { AuthorLink } from '../books/author-link';
 import { BookCover } from '../books/book-cover';
 import { SButton } from '../ui/s-button';
 import { SChip } from '../ui/s-chip';
@@ -16,6 +17,7 @@ import { SText } from '../ui/s-text';
 export interface SheetBook {
   title: string;
   author?: string;
+  authorKey?: string;
   workKey?: string;
   coverUrl?: string;
 }
@@ -50,7 +52,7 @@ export function WorkSheet({ book, onClose }: Props) {
   if (!book) return null;
 
   const cover = book.coverUrl || work?.coverUrl;
-  const subtitle = [book.author, work?.firstPublished].filter(Boolean).join(' · ');
+  const published = work?.firstPublished;
   const search = () => {
     onClose();
     openLibrarySearch(book.title, 'title');
@@ -68,9 +70,12 @@ export function WorkSheet({ book, onClose }: Props) {
           />
           <View style={{ flex: 1, gap: spacing.xs }}>
             <SText variant="title">{book.title}</SText>
-            {!!subtitle && (
+            {!!book.author && (
+              <AuthorLink author={book.author} authorKey={book.authorKey} onOpen={onClose} />
+            )}
+            {!!published && (
               <SText variant="small" tone="textSecondary">
-                {subtitle}
+                {published}
               </SText>
             )}
             {!!work?.subjects.length && (
