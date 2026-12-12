@@ -174,7 +174,13 @@
     "cancelTitle": "Cancel the sending?",
     "cancelMessage": "“{{title}}” will stop being prepared.",
     "cancelKeep": "No, keep going",
-    "cancelConfirm": "Yes, cancel"
+    "cancelConfirm": "Yes, cancel",
+    "doneTitle": "Finished",
+    "clearDone": "Clear",
+    "dismiss": "Dismiss",
+    "doneSent": "Sent successfully",
+    "doneFailed": "Couldn't be sent",
+    "doneCancelled": "Upload cancelled"
   },
   "history": {
     "title": "History",

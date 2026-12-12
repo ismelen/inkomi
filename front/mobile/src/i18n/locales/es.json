@@ -174,7 +174,13 @@
     "cancelTitle": "¿Cancelar el envío?",
     "cancelMessage": "Se dejará de preparar «{{title}}».",
     "cancelKeep": "No, seguir",
-    "cancelConfirm": "Sí, cancelar"
+    "cancelConfirm": "Sí, cancelar",
+    "doneTitle": "Terminados",
+    "clearDone": "Limpiar",
+    "dismiss": "Quitar",
+    "doneSent": "Se ha enviado correctamente",
+    "doneFailed": "No se ha podido enviar",
+    "doneCancelled": "Envío cancelado"
   },
   "history": {
     "title": "Historial",

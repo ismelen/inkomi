@@ -347,6 +347,20 @@ export async function pruneAbandoned(before: string): Promise<void> {
   changed();
 }
 
+/** The given uploads, in the same order; unknown ids are left out. */
+export async function getTrees(rootIds: string[]): Promise<UploadTree[]> {
+  if (rootIds.length === 0) return [];
+  const conn = await db();
+  const placeholders = rootIds.map(() => '?').join(', ');
+  const roots = await conn.getAllAsync<SourceRecord>(
+    `SELECT * FROM sources WHERE parentId IS NULL AND id IN (${placeholders})`,
+    rootIds
+  );
+  const trees = await loadTrees(conn, roots);
+  const byId = new Map(trees.map((t) => [t.root.id, t]));
+  return rootIds.map((id) => byId.get(id)).filter((t): t is UploadTree => !!t);
+}
+
 export async function getTree(id: string): Promise<UploadTree | null> {
   const conn = await db();
   const rootId = await rootIdOf(conn, id);
