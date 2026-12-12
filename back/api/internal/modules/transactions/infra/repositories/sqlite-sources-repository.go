@@ -15,9 +15,9 @@ import (
 )
 
 const sourceColumns = `
-	s.id, s.userId, s.title, s.filename, s.kepubify, s.configKey,
+	s.id, s.userId, s.title, s.author, s.filename, s.md5, s.kepubify, s.configKey,
 	s.isRtl, s."join", s.status, s.errorMsg, s.size, s.isFile,
-	s.createdAt, s.updatedAt, s.completedAt, s.parentId, s.position, s.isResult`
+	s.createdAt, s.updatedAt, s.completedAt, s.downloadedAt, s.parentId, s.position, s.isResult`
 
 // sqliteTimeLayout is the format of CURRENT_TIMESTAMP; time arguments compared with stored columns must use it.
 const sqliteTimeLayout = "2006-01-02 15:04:05"
@@ -42,10 +42,10 @@ func (r *SQLiteSourceRepository) Create(ctx context.Context, source *models.Sour
 
 	query := `
 		INSERT INTO source (
-			id, userId, title, filename, kepubify, configKey,
+			id, userId, title, author, filename, md5, kepubify, configKey,
 			isRtl, "join", size, isFile, parentId, position
 		) VALUES (
-			?, ?, ?, ?, ?, ?,
+			?, ?, ?, ?, ?, ?, ?, ?,
 			?, ?, ?, ?, ?, ?
 		)
 	`
@@ -53,7 +53,9 @@ func (r *SQLiteSourceRepository) Create(ctx context.Context, source *models.Sour
 		source.Id,
 		source.UserId,
 		source.Title,
+		source.Author,
 		source.Filename,
+		source.MD5,
 		source.Kepubify,
 		source.ConfigKey,
 		source.IsRTL,
@@ -254,6 +256,12 @@ func (r *SQLiteSourceRepository) UpdateFile(ctx context.Context, id string, user
 	return err
 }
 
+func (r *SQLiteSourceRepository) MarkDownloaded(ctx context.Context, id string, userId int) error {
+	query := `UPDATE source SET downloadedAt = CURRENT_TIMESTAMP WHERE id = ? AND userId = ?`
+	_, err := datasources.GetDB(ctx, r.db).ExecContext(ctx, query, id, userId)
+	return err
+}
+
 func (r *SQLiteSourceRepository) UpdateErrorMsg(ctx context.Context, id string, userId int, errorMsg string) error {
 	query := `
 		UPDATE source SET
@@ -348,9 +356,9 @@ func (r *SQLiteSourceRepository) Delete(ctx context.Context, id string, userId i
 // sourceFields returns the scan destinations matching sourceColumns.
 func sourceFields(s *models.Source) []any {
 	return []any{
-		&s.Id, &s.UserId, &s.Title, &s.Filename, &s.Kepubify, &s.ConfigKey,
+		&s.Id, &s.UserId, &s.Title, &s.Author, &s.Filename, &s.MD5, &s.Kepubify, &s.ConfigKey,
 		&s.IsRTL, &s.Join, &s.Status, &s.ErrorMsg, &s.Size, &s.IsFile,
-		&s.CreatedAt, &s.UpdatedAt, &s.CompletedAt, &s.ParentId, &s.Position, &s.IsResult,
+		&s.CreatedAt, &s.UpdatedAt, &s.CompletedAt, &s.DownloadedAt, &s.ParentId, &s.Position, &s.IsResult,
 	}
 }
 

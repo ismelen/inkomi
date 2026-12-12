@@ -16,6 +16,7 @@ type MockSourceRepository struct {
 	NowFn                            func(ctx context.Context) (time.Time, error)
 	UpdateStatusFn                   func(ctx context.Context, id string, userId int, status models.SourceStatus) error
 	UpdateFileFn                     func(ctx context.Context, id string, userId int, filename string, size int64) error
+	MarkDownloadedFn                 func(ctx context.Context, id string, userId int) error
 	UpdateErrorMsgFn                 func(ctx context.Context, id string, userId int, errorMsg string) error
 	UpsertResultFn                   func(ctx context.Context, result *models.Source) error
 	ListResultsByParentIdAndUserIdFn func(ctx context.Context, parentId string, userId int) ([]models.Source, error)
@@ -61,6 +62,13 @@ func (m *MockSourceRepository) UpdateStatus(ctx context.Context, id string, user
 func (m *MockSourceRepository) UpdateFile(ctx context.Context, id string, userId int, filename string, size int64) error {
 	if m.UpdateFileFn != nil {
 		return m.UpdateFileFn(ctx, id, userId, filename, size)
+	}
+	return nil
+}
+
+func (m *MockSourceRepository) MarkDownloaded(ctx context.Context, id string, userId int) error {
+	if m.MarkDownloadedFn != nil {
+		return m.MarkDownloadedFn(ctx, id, userId)
 	}
 	return nil
 }

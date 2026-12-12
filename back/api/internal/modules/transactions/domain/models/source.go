@@ -43,7 +43,9 @@ type Source struct {
 	Id          string       `json:"id"`
 	UserId      int          `json:"userId"`
 	Title       string       `json:"title"`
+	Author      string       `json:"author"`
 	Filename    string       `json:"filename"`
+	MD5         string       `json:"md5"`
 	Kepubify    bool         `json:"kepubify"`
 	ConfigKey   *string      `json:"configKey"`
 	IsRTL       bool         `json:"isRtl"`
@@ -55,9 +57,11 @@ type Source struct {
 	CreatedAt   time.Time    `json:"createdAt"`
 	UpdatedAt   time.Time    `json:"updatedAt"`
 	CompletedAt *time.Time   `json:"completedAt"`
-	ParentId    *string      `json:"parentId"`
-	Position    int          `json:"position"`
-	IsResult    bool         `json:"isResult"`
+	// DownloadedAt is the last time the file was downloaded from the Kobo page.
+	DownloadedAt *time.Time `json:"downloadedAt"`
+	ParentId     *string    `json:"parentId"`
+	Position     int        `json:"position"`
+	IsResult     bool       `json:"isResult"`
 }
 
 // IsLibrary reports whether the source is a library download: a file that is

@@ -158,10 +158,17 @@ func (n *NewUploadRequestUC) saveSource(ctx context.Context, op *uploadOperation
 		src.Kepubify = ereader.IsKepub
 	}
 
+	var md5 string
+	if src.Type == models.SourceTypeLibrary {
+		md5 = src.Filename
+	}
+
 	id, err := n.sourceRepo.Create(ctx, &models.Source{
 		UserId:    op.userId,
 		Title:     src.Title,
+		Author:    src.Author,
 		Filename:  src.Filename,
+		MD5:       md5,
 		Kepubify:  src.Kepubify,
 		ConfigKey: configHash,
 		IsRTL:     src.ReadingDirection == models.ReadingDirectionRTL,

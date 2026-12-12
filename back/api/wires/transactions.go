@@ -41,6 +41,9 @@ func Transactions(d *Deps, router chi.Router) func() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	if err := db.AddMissingColumns(migrations.TransactionsColumns); err != nil {
+		log.Fatal(err)
+	}
 
 	eventQueue, err := queue.NewNatsQueue(d.NC)
 	if err != nil {
@@ -114,7 +117,7 @@ func newKoboHandler(db *datasources.SQLiteDatasource, sourceRepo ports.ISourceRe
 		getkobolink.NewGetKoboLinkUC(links, codec),
 		rotatekobolink.NewRotateKoboLinkUC(links, codec),
 		listkobofiles.NewListKoboFilesUC(resolveUser, sourceRepo, time.Now),
-		getkobodownload.NewGetKoboDownloadUC(resolveUser, getDownloadUC),
+		getkobodownload.NewGetKoboDownloadUC(resolveUser, getDownloadUC, sourceRepo),
 		config.Env.PublicURL,
 		time.Now,
 	)

@@ -372,3 +372,40 @@ func TestNewUploadRequestUC_Execute_NoSpace_ReturnsInsufficientStorage(t *testin
 	// Assert
 	assert.ErrorIs(t, err, models.ErrInsufficientStorage)
 }
+
+func TestNewUploadRequestUC_Execute_LibraryAndFile_KeepsAuthorAndLibraryMD5(t *testing.T) {
+	// Arrange
+	var created []models.Source
+	uc := newupload.NewNewUploadRequestUC(
+		&mocks.MockTxManager{},
+		&mocks.MockSourceRepository{
+			CreateFn: func(ctx context.Context, source *models.Source) (string, error) {
+				created = append(created, *source)
+				return fmt.Sprintf("id-%d", len(created)), nil
+			},
+		},
+		&mocks.MockConfigRepository{},
+		&mocks.MockCloudStorage{},
+		&mocks.MockStorageQuota{},
+		models.StorageEstimateOptions{},
+	)
+	size := int64(10)
+	req := models.UploadRequest{
+		EReaderKey: "K1",
+		Sources: []models.UploadSource{
+			{UploadItem: models.UploadItem{Type: models.SourceTypeLibrary, Title: "Dune", Author: "Frank Herbert", Filename: "0123456789abcdef0123456789abcdef"}},
+			{UploadItem: models.UploadItem{Type: models.SourceTypeFile, Title: "Notes", Filename: "notes.epub", Size: &size}},
+		},
+	}
+
+	// Act
+	_, err := uc.Execute(context.Background(), req, 1)
+
+	// Assert
+	require.NoError(t, err)
+	require.Len(t, created, 2)
+	assert.Equal(t, "Frank Herbert", created[0].Author)
+	assert.Equal(t, "0123456789abcdef0123456789abcdef", created[0].MD5)
+	assert.Empty(t, created[1].Author)
+	assert.Empty(t, created[1].MD5)
+}

@@ -19,34 +19,38 @@ type KoboPage struct {
 
 type KoboFile struct {
 	Title       string
-	Filename    string
+	Author      string
 	Size        string
 	Expires     string
+	Downloaded  bool
 	DownloadURL string
 }
 
 type KoboTexts struct {
-	Title    string
-	Intro    string
-	Empty    string
-	Refresh  string
-	Download string
+	Title      string
+	Intro      string
+	Empty      string
+	Refresh    string
+	Download   string
+	Downloaded string
 }
 
 var koboTexts = map[string]KoboTexts{
 	"es": {
-		Title:    "Inkomi · Descargas",
-		Intro:    "Toca un libro para descargarlo. Cada archivo está disponible durante 24 h desde que termina.",
-		Empty:    "No hay archivos para descargar. Los envíos terminados en las últimas 24 h aparecerán aquí.",
-		Refresh:  "Actualizar",
-		Download: "Descargar",
+		Title:      "Inkomi · Descargas",
+		Intro:      "Toca el botón de descarga de un libro. Cada archivo está disponible durante 24 h desde que termina.",
+		Empty:      "No hay archivos para descargar. Los envíos terminados en las últimas 24 h aparecerán aquí.",
+		Refresh:    "Actualizar",
+		Download:   "Descargar",
+		Downloaded: "Descargado",
 	},
 	"en": {
-		Title:    "Inkomi · Downloads",
-		Intro:    "Tap a book to download it. Each file is available for 24 h after it finishes.",
-		Empty:    "There is nothing to download. Uploads finished in the last 24 h will show up here.",
-		Refresh:  "Refresh",
-		Download: "Download",
+		Title:      "Inkomi · Downloads",
+		Intro:      "Tap a book's download button. Each file is available for 24 h after it finishes.",
+		Empty:      "There is nothing to download. Uploads finished in the last 24 h will show up here.",
+		Refresh:    "Refresh",
+		Download:   "Download",
+		Downloaded: "Downloaded",
 	},
 }
 
@@ -73,9 +77,10 @@ func NewKoboPage(lang, code string, sources []models.Source, now time.Time) *Kob
 		}
 		page.Files = append(page.Files, KoboFile{
 			Title:       title,
-			Filename:    s.Filename,
+			Author:      s.Author,
 			Size:        formatSize(s.Size),
 			Expires:     formatExpires(lang, s.ExpiresAt(), now),
+			Downloaded:  s.DownloadedAt != nil,
 			DownloadURL: page.SelfURL + "/d/" + url.PathEscape(s.Id),
 		})
 	}

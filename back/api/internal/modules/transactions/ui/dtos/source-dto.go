@@ -4,6 +4,7 @@ import "github.com/ismelen/inkomi/back/api/internal/modules/transactions/domain/
 
 type NoItemsSourceDTO struct {
 	Title            string                  `json:"title"`
+	Author           string                  `json:"author,omitempty"`
 	Type             models.SourceType       `json:"type"`
 	Size             *int64                  `json:"size,omitempty"`
 	Filename         string                  `json:"filename"`
@@ -23,6 +24,7 @@ type SourceDTO struct {
 func (d NoItemsSourceDTO) ToUploadItem() models.UploadItem {
 	return models.UploadItem{
 		Title:            d.Title,
+		Author:           d.Author,
 		Type:             d.Type,
 		Size:             d.Size,
 		Filename:         d.Filename,
@@ -49,6 +51,7 @@ func (d SourceDTO) ToUploadSource() models.UploadSource {
 func NewNoItemsSourceDTO(item models.UploadItem) NoItemsSourceDTO {
 	return NoItemsSourceDTO{
 		Title:            item.Title,
+		Author:           item.Author,
 		Type:             item.Type,
 		Size:             item.Size,
 		Filename:         item.Filename,

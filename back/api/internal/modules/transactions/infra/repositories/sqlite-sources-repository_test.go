@@ -236,3 +236,31 @@ func TestSQLiteSourceRepository_UpdateErrorMsg_ExistingSource_SetsErrorAndFailed
 	require.NotNil(t, source.ErrorMsg)
 	assert.Equal(t, "conversion failed", *source.ErrorMsg)
 }
+
+func TestSQLiteSourceRepository_MarkDownloaded_ExistingSource_StoresAuthorMD5AndDownloadedAt(t *testing.T) {
+	t.Parallel()
+
+	// Arrange
+	db := setupTestDB(t)
+	defer db.Close()
+	ctx := context.Background()
+	repo := repositories.NewSQLiteSourceRepository(db)
+	id, err := repo.Create(ctx, &models.Source{UserId: 1, Title: "Dune", Author: "Frank Herbert", Filename: "abc", MD5: "abc", IsFile: true})
+	require.NoError(t, err)
+
+	// Act
+	errOther := repo.MarkDownloaded(ctx, id, 2)
+	before, errBefore := repo.GetByIdAndUserId(ctx, id, 1)
+	err = repo.MarkDownloaded(ctx, id, 1)
+
+	// Assert
+	require.NoError(t, errOther)
+	require.NoError(t, errBefore)
+	require.NoError(t, err)
+	assert.Nil(t, before.DownloadedAt)
+	source, err := repo.GetByIdAndUserId(ctx, id, 1)
+	require.NoError(t, err)
+	assert.Equal(t, "Frank Herbert", source.Author)
+	assert.Equal(t, "abc", source.MD5)
+	assert.NotNil(t, source.DownloadedAt)
+}

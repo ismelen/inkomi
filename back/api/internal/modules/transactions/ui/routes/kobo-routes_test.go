@@ -29,7 +29,7 @@ func newKoboServer(t *testing.T) http.Handler {
 
 	completedAt := koboNow.Add(-time.Hour)
 	size := int64(3 << 20)
-	file := models.Source{Id: "s", UserId: 7, Title: "Dune <1>", Filename: "dune.kepub.epub", Size: &size, IsFile: true, Status: models.SourceStatusSent, CompletedAt: &completedAt}
+	file := models.Source{Id: "s", UserId: 7, Title: "Dune <1>", Author: "Frank Herbert", Filename: "dune.kepub.epub", Size: &size, IsFile: true, Status: models.SourceStatusSent, CompletedAt: &completedAt}
 	repo := &mocks.MockSourceRepository{
 		GetByIdAndUserIdFn: func(ctx context.Context, id string, userId int) (*models.Source, error) {
 			if id != file.Id || userId != file.UserId {
@@ -57,7 +57,7 @@ func newKoboServer(t *testing.T) http.Handler {
 		getkobolink.NewGetKoboLinkUC(links, codec),
 		rotatekobolink.NewRotateKoboLinkUC(links, codec),
 		listkobofiles.NewListKoboFilesUC(resolve, repo, now),
-		getkobodownload.NewGetKoboDownloadUC(resolve, getdownload.NewGetDownloadUC(repo, cloud, now)),
+		getkobodownload.NewGetKoboDownloadUC(resolve, getdownload.NewGetDownloadUC(repo, cloud, now), repo),
 		"https://inkomi.example",
 		now,
 	)
@@ -127,6 +127,8 @@ func TestSetupKoboRoutes_Page_ListsFilesEscaped(t *testing.T) {
 	assert.Equal(t, "text/html; charset=utf-8", rec.Header().Get("Content-Type"))
 	assert.Contains(t, body, `href="/k/7.1/d/s"`)
 	assert.Contains(t, body, "Dune &lt;1&gt;")
-	assert.Contains(t, body, "dune.kepub.epub · 3.0 MB · caduca en 23 h")
+	assert.Contains(t, body, `<span class="meta">Frank Herbert · 3.0 MB</span>`)
+	assert.Contains(t, body, "caduca en 23 h")
+	assert.NotContains(t, body, "Descargado")
 	assert.Contains(t, body, `<html lang="es">`)
 }

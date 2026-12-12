@@ -3,7 +3,10 @@ CREATE TABLE IF NOT EXISTS source (
 	userId INTEGER NOT NULL,
 
 	title TEXT NOT NULL,
+	author TEXT NOT NULL DEFAULT '',
 	filename TEXT NOT NULL,
+	-- md5 of a library book: filename is replaced by the downloaded file's name
+	md5 TEXT NOT NULL DEFAULT '',
 	kepubify BOOLEAN NOT NULL DEFAULT FALSE,
 	-- unused since Dropbox was removed; kept because the schema has no ALTER step
 	toCLoud BOOLEAN NOT NULL DEFAULT FALSE,
@@ -20,6 +23,8 @@ CREATE TABLE IF NOT EXISTS source (
 	createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	completedAt DATETIME,
+	-- last time the file was downloaded from the Kobo page
+	downloadedAt DATETIME,
 
 	parentId TEXT,
 	position INTEGER NOT NULL DEFAULT 0,
