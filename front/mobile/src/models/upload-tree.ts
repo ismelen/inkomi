@@ -8,6 +8,11 @@ export interface LocalSource extends SourceRow {
   kind: SourceKind;
   /** Format picked by the user; the filename turns into .epub once processed. */
   ext: BookFormat | null;
+  /** Where the picked file was on this device, to send it again. */
+  uri?: string | null;
+  /** Name of the picked file; filename changes once the file is processed. */
+  name?: string | null;
+  mime?: string | null;
 }
 
 /** An upload (root source) with its items and join results. */

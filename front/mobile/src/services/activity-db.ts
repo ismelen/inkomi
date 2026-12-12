@@ -29,7 +29,12 @@ const schema = `
     isResult INTEGER NOT NULL DEFAULT 0,
     kind TEXT NOT NULL,
     ext TEXT,
-    finished INTEGER NOT NULL DEFAULT 0
+    finished INTEGER NOT NULL DEFAULT 0,
+    author TEXT,
+    md5 TEXT,
+    uri TEXT,
+    name TEXT,
+    mime TEXT
   );
   CREATE INDEX IF NOT EXISTS idx_sources_parent ON sources (parentId, position);
   CREATE INDEX IF NOT EXISTS idx_sources_roots ON sources (parentId, finished, createdAt DESC, id DESC);
@@ -41,6 +46,26 @@ const schema = `
   );
   INSERT OR IGNORE INTO sync_state (id) VALUES (1);
 `;
+
+/** Columns added after the first version: older databases get them with ALTER TABLE. */
+const addedColumns: [name: string, definition: string][] = [
+  ['author', 'TEXT'],
+  ['md5', 'TEXT'],
+  ['uri', 'TEXT'],
+  ['name', 'TEXT'],
+  ['mime', 'TEXT'],
+];
+
+async function addMissingColumns(conn: SQLite.SQLiteDatabase) {
+  const existing = await conn.getAllAsync<{ name: string }>(
+    "SELECT name FROM pragma_table_info('sources')"
+  );
+  const names = new Set(existing.map((c) => c.name));
+  for (const [name, definition] of addedColumns) {
+    if (!names.has(name))
+      await conn.execAsync(`ALTER TABLE sources ADD COLUMN ${name} ${definition}`);
+  }
+}
 
 // Later steps never go back: a stale list response can't undo a newer websocket event.
 const statusRank: Record<SourceStatus, number> = {
@@ -75,6 +100,11 @@ interface SourceRecord {
   isResult: number;
   kind: LocalSource['kind'];
   ext: LocalSource['ext'];
+  author: string | null;
+  md5: string | null;
+  uri: string | null;
+  name: string | null;
+  mime: string | null;
 }
 
 export interface SyncState {
@@ -95,6 +125,7 @@ let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 function db(): Promise<SQLite.SQLiteDatabase> {
   dbPromise ??= SQLite.openDatabaseAsync(dbName).then(async (conn) => {
     await conn.execAsync(schema);
+    await addMissingColumns(conn);
     return conn;
   });
   return dbPromise;
@@ -136,13 +167,18 @@ function fromRecord(r: SourceRecord): LocalSource {
     isResult: !!r.isResult,
     kind: r.kind,
     ext: r.ext,
+    author: r.author ?? undefined,
+    md5: r.md5 ?? undefined,
+    uri: r.uri,
+    name: r.name,
+    mime: r.mime,
   };
 }
 
 /** Local view of a server row: the kind and format are guessed when the app didn't create it. */
 export function toLocalSource(row: SourceRow, known?: Partial<Pick<LocalSource, 'kind' | 'ext'>>) {
   const kind: LocalSource['kind'] =
-    known?.kind ?? (!row.isFile ? 'folder' : row.size ? 'file' : 'library');
+    known?.kind ?? (!row.isFile ? 'folder' : row.md5 || !row.size ? 'library' : 'file');
   return {
     ...row,
     createdAt: normalizeTime(row.createdAt)!,
@@ -215,8 +251,9 @@ async function upsert(conn: SQLite.SQLiteDatabase, s: LocalSource) {
   await conn.runAsync(
     `INSERT INTO sources (
       id, parentId, title, filename, kepubify, isRtl, "join", status, errorMsg, size,
-      isFile, createdAt, updatedAt, completedAt, position, isResult, kind, ext
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      isFile, createdAt, updatedAt, completedAt, position, isResult, kind, ext,
+      author, md5, uri, name, mime
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (id) DO UPDATE SET
       parentId = excluded.parentId,
       title = excluded.title,
@@ -234,7 +271,12 @@ async function upsert(conn: SQLite.SQLiteDatabase, s: LocalSource) {
       position = excluded.position,
       isResult = excluded.isResult,
       kind = sources.kind,
-      ext = COALESCE(sources.ext, excluded.ext)`,
+      ext = COALESCE(sources.ext, excluded.ext),
+      author = COALESCE(NULLIF(excluded.author, ''), sources.author),
+      md5 = COALESCE(NULLIF(excluded.md5, ''), sources.md5),
+      uri = COALESCE(excluded.uri, sources.uri),
+      name = COALESCE(excluded.name, sources.name),
+      mime = COALESCE(excluded.mime, sources.mime)`,
     [
       s.id,
       s.parentId,
@@ -254,6 +296,11 @@ async function upsert(conn: SQLite.SQLiteDatabase, s: LocalSource) {
       s.isResult ? 1 : 0,
       s.kind,
       s.ext,
+      s.author || null,
+      s.md5 || null,
+      s.uri ?? null,
+      s.name ?? null,
+      s.mime ?? null,
     ]
   );
 }

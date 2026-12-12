@@ -80,6 +80,7 @@ function itemSource(
       title: item.title,
       type: 'library',
       filename: item.md5,
+      author: item.author || undefined,
       config_hash: configKey,
       reading_direction: direction,
     };
@@ -161,6 +162,11 @@ function localRow(
     isResult: false,
     kind: dto.type,
     ext: item?.ext ?? null,
+    author: item?.kind === 'library' ? item.author : undefined,
+    md5: item?.kind === 'library' ? item.md5 : undefined,
+    uri: item?.kind === 'file' ? item.uri : null,
+    name: item?.kind === 'file' ? item.name : null,
+    mime: item?.kind === 'file' ? (item.mime ?? null) : null,
     ...extra,
   };
 }

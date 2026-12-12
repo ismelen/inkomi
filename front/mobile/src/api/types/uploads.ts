@@ -19,6 +19,8 @@ export type ReadingDirection = 'ltr' | 'rtl';
 
 export interface NoItemsSourceDTO {
   title: string;
+  /** Author of a library book, shown on the Kobo page. */
+  author?: string;
   type: SourceType;
   size?: number;
   /** md5 for library sources. */
@@ -53,7 +55,10 @@ export interface UploadRequestDTO {
 export interface SourceRow {
   id: string;
   title: string;
+  author?: string;
   filename: string;
+  /** md5 of a library book; filename becomes the downloaded file's name. */
+  md5?: string;
   kepubify: boolean;
   isRtl: boolean;
   join: boolean;

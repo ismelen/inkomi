@@ -202,7 +202,18 @@
     "saved": "Saved",
     "results": "Results",
     "cancelled": "Cancelled",
-    "expired": "Expired"
+    "expired": "Expired",
+    "resend": "Send again",
+    "resendAdded_one": "{{count}} book added to the list",
+    "resendAdded_other": "{{count}} books added to the list",
+    "resendSkipped_one": "{{count}} book couldn't be recovered",
+    "resendSkipped_other": "{{count}} books couldn't be recovered",
+    "resendNothing": "None of the books of this upload could be recovered",
+    "resendGoList": "Open the list",
+    "resendPickTitle": "Pick the file again",
+    "resendPickMessage_one": "{{names}} is no longer on this phone. Pick it again to send it.",
+    "resendPickMessage_other": "{{count}} files are no longer on this phone: {{names}}. Pick them again to send them.",
+    "resendPick": "Pick"
   },
   "settings": {
     "title": "Settings",

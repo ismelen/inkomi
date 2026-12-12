@@ -25,9 +25,18 @@ interface Props {
   onShare: (sourceId: string) => void;
   onOpenResults: (tree: UploadTree) => void;
   onShowError: (error: string) => void;
+  onResend: (tree: UploadTree) => void;
 }
 
-export function HistoryRow({ tree, busy, onDownload, onShare, onOpenResults, onShowError }: Props) {
+export function HistoryRow({
+  tree,
+  busy,
+  onDownload,
+  onShare,
+  onOpenResults,
+  onShowError,
+  onResend,
+}: Props) {
   const { t, i18n } = useTranslation();
   const error = treeError(tree);
   const files = downloadablesOf(tree);
@@ -93,6 +102,13 @@ export function HistoryRow({ tree, busy, onDownload, onShare, onOpenResults, onS
           </View>
         )}
       </View>
+      <SIconButton
+        icon="replay"
+        label={t('history.resend')}
+        size={20}
+        disabled={busy}
+        onPress={() => onResend(tree)}
+      />
       {single && (
         <>
           <SIconButton

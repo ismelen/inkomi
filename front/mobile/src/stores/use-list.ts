@@ -4,9 +4,18 @@ import { immer } from 'zustand/middleware/immer';
 import { randomUUID } from 'expo-crypto';
 import { BookResponse } from '../api/types/books';
 import { Group } from '../models/group';
-import { formatOf, ListItem, titleFromFilename } from '../models/list-item';
+import { FileItem, formatOf, LibraryItem, ListItem, titleFromFilename } from '../models/list-item';
 import { PickedFile, PickedFolder } from '../services/file-picker';
 import { asyncStorage } from './persist-storage';
+
+/** An item to add back to the list, e.g. from an upload of the history. */
+export type ItemDraft = Omit<FileItem, 'id' | 'groupId'> | Omit<LibraryItem, 'id' | 'groupId'>;
+
+export interface GroupDraft {
+  title: string;
+  join: boolean;
+  rtl: boolean;
+}
 
 type ItemPatch = Partial<Pick<ListItem, 'title' | 'rtl' | 'config'>>;
 type GroupPatch = Partial<Pick<Group, 'title' | 'join' | 'rtl' | 'config' | 'collapsed'>>;
@@ -22,6 +31,8 @@ interface ListState {
 
   addFiles(files: PickedFile[]): void;
   addFolder(folder: PickedFolder): void;
+  /** Adds the items, inside a new group when given; library books already in the list are skipped. */
+  addDrafts(drafts: ItemDraft[], group?: GroupDraft): void;
   /** Adds the book or removes it if it was already in the list. Returns whether it is now added. */
   toggleLibrary(book: BookResponse): boolean;
   updateItem(id: string, patch: ItemPatch): void;
@@ -116,6 +127,28 @@ export const useList = create<ListState>()(
             collapsed: false,
           };
           s.rootOrder.push(groupId);
+        }),
+
+      addDrafts: (drafts, group) =>
+        set((s) => {
+          const fresh = drafts.filter(
+            (d) => d.kind !== 'library' || !isLibraryAdded(s.items, d.md5)
+          );
+          if (fresh.length === 0) return;
+          const groupId = group ? randomUUID() : undefined;
+          const items = fresh.map((d) => ({ ...d, id: randomUUID(), groupId }) as ListItem);
+          items.forEach((item) => (s.items[item.id] = item));
+          if (group && groupId) {
+            s.groups[groupId] = {
+              id: groupId,
+              ...group,
+              itemIds: items.map((i) => i.id),
+              collapsed: false,
+            };
+            s.rootOrder.push(groupId);
+          } else {
+            items.forEach((item) => s.rootOrder.push(item.id));
+          }
         }),
 
       toggleLibrary: (book) => {

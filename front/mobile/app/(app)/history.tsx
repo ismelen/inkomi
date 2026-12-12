@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, SectionList, View } from 'react-native';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { errorKey } from '../../src/api/api-error';
 import { ErrorModal } from '../../src/components/history/error-modal';
@@ -10,6 +11,7 @@ import { Screen } from '../../src/components/ui/screen';
 import { SText } from '../../src/components/ui/s-text';
 import { treeFinishedAt, UploadTree } from '../../src/models/upload-tree';
 import { saveSource, shareSource } from '../../src/services/download-service';
+import { resend } from '../../src/services/resend';
 import { useActivity } from '../../src/stores/use-activity';
 import { colors, spacing } from '../../src/theme';
 import { dayBucket, DayBucket } from '../../src/utils/format';
@@ -43,6 +45,31 @@ export default function HistoryScreen() {
     setBusyId(sourceId);
     try {
       await action(sourceId);
+    } catch (err) {
+      Alert.alert(t('errors.title'), t(errorKey(err)));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const sendAgain = async (tree: UploadTree) => {
+    setBusyId(tree.root.id);
+    try {
+      const { added, skipped } = await resend(tree);
+      if (added === 0) {
+        Alert.alert(t('history.resend'), t('history.resendNothing'));
+        return;
+      }
+      const message = [
+        t('history.resendAdded', { count: added }),
+        skipped > 0 ? t('history.resendSkipped', { count: skipped }) : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+      Alert.alert(t('history.resend'), message, [
+        { text: t('common.ok'), style: 'cancel' },
+        { text: t('history.resendGoList'), onPress: () => router.dismissTo('/') },
+      ]);
     } catch (err) {
       Alert.alert(t('errors.title'), t(errorKey(err)));
     } finally {
@@ -88,6 +115,7 @@ export default function HistoryScreen() {
             onShare={share}
             onOpenResults={setResults}
             onShowError={setErrorText}
+            onResend={(tree) => void sendAgain(tree)}
           />
         )}
         onEndReached={() => void loadMoreHistory()}

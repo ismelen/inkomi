@@ -202,7 +202,18 @@
     "saved": "Guardado",
     "results": "Resultados",
     "cancelled": "Cancelado",
-    "expired": "Caducado"
+    "expired": "Caducado",
+    "resend": "Volver a enviar",
+    "resendAdded_one": "{{count}} libro añadido a la lista",
+    "resendAdded_other": "{{count}} libros añadidos a la lista",
+    "resendSkipped_one": "{{count}} libro no se ha podido recuperar",
+    "resendSkipped_other": "{{count}} libros no se han podido recuperar",
+    "resendNothing": "No se ha podido recuperar ningún libro de este envío",
+    "resendGoList": "Ver la lista",
+    "resendPickTitle": "Elige el archivo otra vez",
+    "resendPickMessage_one": "{{names}} ya no está en este móvil. Elígelo de nuevo para enviarlo.",
+    "resendPickMessage_other": "{{count}} archivos ya no están en este móvil: {{names}}. Elígelos de nuevo para enviarlos.",
+    "resendPick": "Elegir"
   },
   "settings": {
     "title": "Ajustes",
